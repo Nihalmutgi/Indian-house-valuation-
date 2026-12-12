@@ -1,0 +1,29 @@
+id,category,title,status,evidence
+TC-U01,Unit,All 7 verified locality aliases resolve to Tier 1,PASS,qa_reports/unit_api_results.json
+TC-U02,Unit,Tier 1 exact & Tier 2 fallback routing,PASS,qa_reports/unit_api_results.json
+TC-U03,Unit,All 8 directions normalized & Not Specified handled,PASS,qa_reports/unit_api_results.json
+TC-U04,Unit,Unsupported area types & Under Construction rejected,PASS,qa_reports/unit_api_results.json
+TC-U05,Unit,Numeric bounds & malformed inputs rejected cleanly,PASS,qa_reports/unit_api_results.json
+TC-U06,Unit,Invalid facing & ineligible optional facing handled,PASS,qa_reports/unit_api_results.json
+TC-U07,Unit,8-direction Tier 1 & Tier 2 inference outputs verified,PASS,qa_reports/unit_api_results.json
+TC-A01,API,GET / and GET /locations return 200 & 197 locations,PASS,qa_reports/unit_api_results.json
+TC-A02,API,Unsupported HTTP methods return 405,PASS,qa_reports/unit_api_results.json
+TC-A03,API,Empty malformed JSON non-dict & oversized payloads never 500,PASS,qa_reports/unit_api_results.json
+TC-A04,API,/predict edge cases & extra fields handled cleanly,PASS,qa_reports/unit_api_results.json
+TC-F01,Functional,All 81 Compare direction combinations verified,PASS,qa_reports/unit_api_results.json
+TC-R01,Regression,model.bin & bengaluru_house_prices.csv SHA-256 integrity,PASS,predict_test.py TEST 5
+TC-R02,Regression,Production XGBoost /predict (82.87L + 7 SHAP + interval),PASS,predict_test.py TEST 4
+TC-R03,Regression,Production /compare known configs & rare locality,PASS,predict_test.py TEST 1-3
+TC-R04,Regression,Experimental /predict-directions Tier 1 & Tier 2 cross-check,PASS,predict_test.py TEST 6
+TC-R05,Regression,Optional facing in /predict & /compare (incl. mixed-tier & pct diff),PASS,predict_test.py TEST 7
+TC-R06,Regression,All 197 frequent Bengaluru locality routing audit,PASS,predict_test.py TEST 8
+TC-ML01,ML_Validation,104 diverse profiles x 8 directions (832 preds) finite & positive,PASS,qa_reports/ml_validation_results.json
+TC-ML02,ML_Validation,Extreme valid boundaries (150 sqft 1BHK & 15000 sqft 10BHK),PASS,qa_reports/ml_validation_results.json
+TC-ML03,ML_Validation,Prediction reproducibility (0 mismatches across 832 checks),PASS,qa_reports/ml_validation_results.json
+TC-SEC01,Security,Path traversal probes (/../predict.py etc.) return 404,PASS,Live HTTP probe
+TC-SEC02,Security,XSS reflection in exp.reason injected via innerHTML,FAIL,DEF-003 (Reflected XSS vector)
+TC-SEC03,Security,Security headers & MAX_CONTENT_LENGTH & rate limiting,FAIL,DEF-004 / DEF-006
+TC-SEC04,Security,Bandit & pip-audit static/CVE scan,NOT_TESTED,Tools not installed in environment
+TC-PERF01,Performance,Cold import/load time (3.617s) & 1-50 user load (0 HTTP 500s),PASS,qa_reports/performance_results.json
+TC-UI01,UI_E2E,Real browser E2E & multi-browser visual check (Playwright/Chrome/Safari/Firefox),BLOCKED,Playwright not installed & Chrome DevTools inactive
+TC-DEP01,Deployment,Dockerfile & Pipfile/Pipfile.lock sync with Phase 5-6 artifacts,FAIL,DEF-001 (P0 Blocker)

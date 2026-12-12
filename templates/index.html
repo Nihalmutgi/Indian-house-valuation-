@@ -296,6 +296,41 @@
             margin-top: 15px;
             line-height: 1.4;
         }
+        .exp-banner {
+            background-color: #fffbeb;
+            border: 1px solid #fcd34d;
+            border-left: 4px solid #d97706;
+            border-radius: 10px;
+            padding: 16px 20px;
+            color: #78350f;
+            font-size: 0.9rem;
+        }
+        .dir-bar-track {
+            flex-grow: 1;
+            height: 22px;
+            background: #e2e8f0;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        .dir-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6, #1d4ed8);
+            border-radius: 6px;
+            transition: width 0.4s ease;
+        }
+        .obs-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 16px;
+            height: 100%;
+        }
+        .uncertainty-split-card {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 18px;
+        }
     </style>
 </head>
 <body>
@@ -315,6 +350,9 @@
             </button>
             <button type="button" class="mode-tab-btn" data-target="compareValuationSection" id="tabCompareBtn">
                 Compare Two Properties
+            </button>
+            <button type="button" class="mode-tab-btn" data-target="directionValuationSection" id="tabDirectionBtn">
+                8-Direction Comparison (Experimental)
             </button>
         </div>
 
@@ -382,6 +420,23 @@
                                    placeholder="e.g. 2" min="0" max="5" step="1" required>
                         </div>
 
+                        <!-- Optional Facing Direction (Experimental CatBoost) -->
+                        <div class="col-md-6">
+                            <label for="facingInput" class="form-label">Facing Direction <span class="text-muted fw-normal">(Optional • Experimental CatBoost)</span></label>
+                            <select class="form-select" id="facingInput" name="facing">
+                                <option value="Not Specified" selected>Not Specified (XGBoost Only)</option>
+                                <option value="North">North</option>
+                                <option value="North-East">North-East</option>
+                                <option value="East">East</option>
+                                <option value="South-East">South-East</option>
+                                <option value="South">South</option>
+                                <option value="South-West">South-West</option>
+                                <option value="West">West</option>
+                                <option value="North-West">North-West</option>
+                            </select>
+                            <div class="form-text">If specified for a Ready-to-Move apartment in a verified Bengaluru locality, displays a separate experimental CatBoost estimate.</div>
+                        </div>
+
                         <!-- Submit Button -->
                         <div class="col-12 mt-4">
                             <button type="submit" id="submitBtn" class="btn btn-predict">
@@ -402,10 +457,19 @@
 
                 <!-- Point Prediction & Empirical Range -->
                 <div class="valuation-badge">
-                    <div class="text-uppercase tracking-wide text-muted small fw-bold mb-1">Estimated Property Valuation</div>
+                    <div class="text-uppercase tracking-wide text-muted small fw-bold mb-1" id="singlePrimaryTitle">Estimated Property Valuation (Production XGBoost Model)</div>
                     <div class="point-price" id="predictedPrice">₹0.00 Lakhs</div>
                     <div class="range-price" id="predictionRange">Empirical Prediction Interval: ₹0.00 L – ₹0.00 L</div>
                     <div class="text-muted small mt-1" id="intervalWidthText">Range Width: ±₹69.00 Lakhs</div>
+                </div>
+
+                <!-- Separate Experimental CatBoost Direction-Aware Estimate -->
+                <div id="singleExpDirectionCard" class="exp-banner d-none mb-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+                        <strong id="singleExpTitle">Experimental Direction-Aware Estimate (CatBoost Regressor)</strong>
+                        <span class="badge bg-warning text-dark" id="singleExpBadge">Separate Experimental Model</span>
+                    </div>
+                    <div id="singleExpBody"></div>
                 </div>
 
                 <!-- SHAP Explainability Breakdown -->
@@ -430,12 +494,12 @@
                 <div class="metadata-box">
                     <div class="row">
                         <div class="col-md-6">
-                            <strong>ML Model:</strong> <span id="metaModel">XGBoost Regressor</span><br>
-                            <strong>Out-of-Sample Performance:</strong> Test R² = 0.6465 | MAE = ₹34.93 Lakhs
+                            <strong>Active ML Model:</strong> <span id="metaModel">XGBoost Regressor (100 estimators, max_depth=6)</span><br>
+                            <strong>Out-of-Sample Performance:</strong> <span id="singleMetaPerf">Test R² = 0.6465 | MAE = ₹34.93 Lakhs</span>
                         </div>
                         <div class="col-md-6 text-md-end">
-                            <strong>Uncertainty Calibration:</strong> Out-of-fold 5-fold CV (9,620 samples)<br>
-                            <strong>Evaluation Coverage:</strong> 89.23% verified on 2,405 test properties
+                            <strong>Uncertainty Calibration:</strong> <span id="singleMetaCalib">Out-of-fold 5-fold CV (9,620 samples)</span><br>
+                            <strong>Evaluation Coverage:</strong> <span id="singleMetaCov">89.23% verified on 2,405 test properties</span>
                         </div>
                     </div>
                     <div class="disclaimer-text border-top pt-2 mt-2" id="disclaimerText"></div>
@@ -499,6 +563,20 @@
                                         <input type="number" class="form-control" id="a_balcony" name="a_balcony" 
                                                placeholder="e.g. 2" min="0" max="5" step="1" required>
                                     </div>
+                                    <div class="col-12">
+                                        <label for="a_facing" class="form-label">Facing Direction <span class="text-muted fw-normal">(Optional • Experimental CatBoost)</span></label>
+                                        <select class="form-select" id="a_facing" name="a_facing">
+                                            <option value="Not Specified" selected>Not Specified</option>
+                                            <option value="North">North</option>
+                                            <option value="North-East">North-East</option>
+                                            <option value="East">East</option>
+                                            <option value="South-East">South-East</option>
+                                            <option value="South">South</option>
+                                            <option value="South-West">South-West</option>
+                                            <option value="West">West</option>
+                                            <option value="North-West">North-West</option>
+                                        </select>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -552,6 +630,20 @@
                                         <input type="number" class="form-control" id="b_balcony" name="b_balcony" 
                                                placeholder="e.g. 2" min="0" max="5" step="1" required>
                                     </div>
+                                    <div class="col-12">
+                                        <label for="b_facing" class="form-label">Facing Direction <span class="text-muted fw-normal">(Optional • Experimental CatBoost)</span></label>
+                                        <select class="form-select" id="b_facing" name="b_facing">
+                                            <option value="Not Specified" selected>Not Specified</option>
+                                            <option value="North">North</option>
+                                            <option value="North-East">North-East</option>
+                                            <option value="East">East</option>
+                                            <option value="South-East">South-East</option>
+                                            <option value="South">South</option>
+                                            <option value="South-West">South-West</option>
+                                            <option value="West">West</option>
+                                            <option value="North-West">North-West</option>
+                                        </select>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -571,7 +663,7 @@
             <div id="compareResultContainer" class="result-container">
                 <!-- Difference Callout Card (Step 7) -->
                 <div class="diff-callout-card">
-                    <div class="text-uppercase tracking-wide text-muted small fw-bold mb-1">Model-Estimated Price Difference</div>
+                    <div class="text-uppercase tracking-wide text-muted small fw-bold mb-1" id="comparePrimaryTitle">Model-Estimated Price Difference (Production XGBoost Model)</div>
                     <div class="diff-headline" id="compareDiffAmount">₹0.00 Lakhs</div>
                     <div class="diff-subtext mb-3" id="compareStatementText">Evaluating model estimates...</div>
                     <div>
@@ -582,8 +674,17 @@
                 </div>
 
                 <!-- Explanation Note (Step 9) -->
-                <div class="alert alert-info border mb-4 text-center" style="background-color: #f0f9ff; border-color: #bae6fd; color: #0369a1;">
-                    <strong>Valuation Context:</strong> Both properties were evaluated independently by the same trained XGBoost valuation model. The comparison shows the difference between the model's estimated prices and does not represent a guaranteed market price.
+                <div class="alert alert-info border mb-4 text-center" id="compareContextAlert" style="background-color: #f0f9ff; border-color: #bae6fd; color: #0369a1;">
+                    <strong>Valuation Context (Production XGBoost):</strong> Both properties were evaluated independently by the same trained XGBoost valuation model. The comparison shows the difference between the model's estimated prices and does not represent a guaranteed market price.
+                </div>
+
+                <!-- Separate Experimental CatBoost Direction-Aware Comparison -->
+                <div id="compareExpDirectionCard" class="exp-banner d-none mb-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+                        <strong>Experimental Direction-Aware Comparison (CatBoost Regressor)</strong>
+                        <span class="badge bg-warning text-dark">Separate from Production XGBoost</span>
+                    </div>
+                    <div id="compareExpBody"></div>
                 </div>
 
                 <!-- Simple Visual Comparison Bar Chart (Step 8) -->
@@ -658,15 +759,194 @@
                 <div class="metadata-box">
                     <div class="row">
                         <div class="col-md-6">
-                            <strong>ML Model:</strong> <span>XGBoost Regressor (100 estimators, max_depth=6)</span><br>
-                            <strong>Out-of-Sample Performance:</strong> Test R² = 0.6465 | MAE = ₹34.93 Lakhs
+                            <strong>Active ML Model:</strong> <span id="compareMetaModel">XGBoost Regressor (100 estimators, max_depth=6)</span><br>
+                            <strong>Out-of-Sample Performance:</strong> <span id="compareMetaPerf">Test R² = 0.6465 | MAE = ₹34.93 Lakhs</span>
                         </div>
                         <div class="col-md-6 text-md-end">
-                            <strong>Uncertainty Calibration:</strong> Out-of-fold 5-fold CV (9,620 samples)<br>
-                            <strong>Evaluation Coverage:</strong> 89.23% verified on 2,405 test properties
+                            <strong>Uncertainty Calibration:</strong> <span id="compareMetaCalib">Out-of-fold 5-fold CV (9,620 samples)</span><br>
+                            <strong>Evaluation Coverage:</strong> <span id="compareMetaCov">89.23% verified on 2,405 test properties</span>
                         </div>
                     </div>
                     <div class="disclaimer-text border-top pt-2 mt-2" id="compareDisclaimerText"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODE 3: EXPERIMENTAL 8-DIRECTION COMPARISON SECTION -->
+        <div id="directionValuationSection" class="tab-pane-content d-none">
+            <div class="form-section">
+                <div class="exp-banner mb-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-1 gap-2">
+                        <strong>Experimental CatBoost 8-Direction Module (Ready-to-Move Apartments Only)</strong>
+                        <span class="badge bg-warning text-dark">Experimental • Separate from Production XGBoost</span>
+                    </div>
+                    <p class="mb-0 small">
+                        This module runs genuine CatBoost inference across all 8 facing directions for verified Bengaluru apartment localities.
+                        In 5-fold grouped cross-validation, adding facing direction did <strong>not</strong> produce a statistically significant accuracy gain
+                        (ΔR² = +0.0166, p = 0.198; ΔMAE = -0.004L, p = 0.988). Treat directional differences as exploratory numerical observations, not causal premiums or investment advice.
+                    </p>
+                </div>
+
+                {% if not direction_available %}
+                <div class="alert alert-warning" role="alert">
+                    <strong>Experimental Engine Unavailable:</strong> The CatBoost direction model could not be loaded. Production Single Valuation and Property Comparison remain fully operational.
+                </div>
+                {% endif %}
+
+                <div id="directionErrorAlert" class="alert alert-danger d-none" role="alert"></div>
+
+                <form id="directionForm">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="dirLocationInput" class="form-label">Bengaluru Neighbourhood / Locality</label>
+                            <input type="text" class="form-control" id="dirLocationInput" name="location" list="directionLocationList"
+                                   placeholder="Type or select any Bengaluru locality (e.g. Whitefield, 1st Phase JP Nagar)" required>
+                            <div class="form-text">Supports all {{ direction_locations|length }} Bengaluru localities via Tier 1 (Neighbourhood-Aware) or Tier 2 (City-Level Fallback).</div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="dirAreaTypeInput" class="form-label">Apartment Area Type</label>
+                            <select class="form-select" id="dirAreaTypeInput" name="area_type" required>
+                                <option value="Super built-up Area" selected>Super built-up Area (Super Area)</option>
+                                <option value="Carpet Area">Carpet Area</option>
+                            </select>
+                            <div class="form-text">Plot Area &amp; Built-up Area are excluded.</div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="dirAvailabilityInput" class="form-label">Availability</label>
+                            <input type="text" class="form-control bg-light" id="dirAvailabilityInput" name="availability" value="Ready To Move" readonly>
+                            <div class="form-text">Restricted to Ready To Move apartments.</div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="dirSqftInput" class="form-label">Total Sq. Ft.</label>
+                            <input type="number" class="form-control" id="dirSqftInput" name="total_sqft" min="150" max="15000" step="any" placeholder="e.g. 1200" required>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="dirBhkInput" class="form-label">Bedrooms (BHK)</label>
+                            <input type="number" class="form-control" id="dirBhkInput" name="bhk" min="1" max="10" step="1" placeholder="e.g. 2" required>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="dirBathInput" class="form-label">Bathrooms</label>
+                            <input type="number" class="form-control" id="dirBathInput" name="bath" min="1" max="10" step="1" placeholder="e.g. 2" required>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="dirBalconyInput" class="form-label">Balconies</label>
+                            <input type="number" class="form-control" id="dirBalconyInput" name="balcony" min="0" max="10" step="1" value="1" required>
+                        </div>
+
+                        <div class="col-12 mt-4">
+                            <button type="submit" class="btn btn-primary btn-predict w-100" id="dirSubmitBtn" {% if not direction_available %}disabled{% endif %}>
+                                <span id="dirBtnText">Run Experimental 8-Direction Comparison</span>
+                                <span id="dirBtnSpinner" class="spinner-border spinner-border-sm ms-2 d-none" role="status"></span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="result-container" id="directionResultSection">
+                <!-- Active Model Tier Banner -->
+                <div class="alert alert-light border d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div>
+                        <span class="badge bg-primary me-2" id="dirTierBadge">Tier 1</span>
+                        <span class="small text-muted" id="dirScopeNote"></span>
+                    </div>
+                </div>
+
+                <!-- Summary Numerical Observations -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3 col-sm-6">
+                        <div class="obs-card text-center">
+                            <div class="text-muted small text-uppercase fw-bold">8-Direction Mean</div>
+                            <div class="fs-4 fw-bold text-primary mt-1" id="dirMeanPrice">₹0.00L</div>
+                            <div class="small text-muted">CatBoost average</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <div class="obs-card text-center">
+                            <div class="text-muted small text-uppercase fw-bold">Model Spread</div>
+                            <div class="fs-4 fw-bold text-dark mt-1" id="dirSpreadPrice">₹0.00L</div>
+                            <div class="small text-muted">Max minus Min</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <div class="obs-card text-center">
+                            <div class="text-muted small text-uppercase fw-bold">Highest Output</div>
+                            <div class="fs-5 fw-bold text-dark mt-1" id="dirHighestObs">-</div>
+                            <div class="small text-muted" id="dirHighestVal">Numerical observation only</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <div class="obs-card text-center">
+                            <div class="text-muted small text-uppercase fw-bold">Lowest Output</div>
+                            <div class="fs-5 fw-bold text-dark mt-1" id="dirLowestObs">-</div>
+                            <div class="small text-muted" id="dirLowestVal">Numerical observation only</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-secondary small mb-4" id="dirObservationNote"></div>
+
+                <!-- Visual Bar Comparison -->
+                <div class="vis-card mb-4">
+                    <h5 class="fw-bold mb-3">CatBoost Predicted Price by Facing Direction</h5>
+                    <div id="dirChartContainer"></div>
+                </div>
+
+                <!-- Detailed Table -->
+                <div class="shap-card mb-4">
+                    <h5 class="fw-bold mb-3">Direction-Wise Predictions, Differences &amp; Bengaluru Sample Counts</h5>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Direction</th>
+                                    <th class="text-end">Predicted Price (₹ Lakhs)</th>
+                                    <th class="text-end">Diff vs. Mean</th>
+                                    <th class="text-end">Bengaluru Sample Count (n)</th>
+                                    <th>Sample Reliability</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dirTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Uncertainty Distinction & Model Metadata -->
+                <div class="uncertainty-split-card mb-3">
+                    <h6 class="fw-bold mb-3">Understanding Model Uncertainty (Two Distinct Sources)</h6>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="p-3 bg-white border rounded h-100">
+                                <div class="fw-bold text-primary small text-uppercase mb-1">1. Overall Prediction Uncertainty</div>
+                                <p class="small text-muted mb-0" id="dirOverallUncertaintyText"></p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-3 bg-white border rounded h-100">
+                                <div class="fw-bold text-warning-emphasis small text-uppercase mb-1">2. Uncertainty in Direction Differences</div>
+                                <p class="small text-muted mb-0" id="dirDiffUncertaintyText"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="metadata-box">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <strong>Experimental Model:</strong> <span id="dirMetaAlgo">CatBoost Regressor (600 trees, depth 6)</span><br>
+                            <strong>Area Type Mapping:</strong> <span id="dirAreaNote"></span>
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            <strong>Production Model:</strong> <span>Original XGBoost (model.bin) preserved unchanged</span><br>
+                            <strong>Dataset Scope:</strong> <span>38,206 All-India records (1,410 Bengaluru)</span>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -680,7 +960,23 @@
     {% endfor %}
 </datalist>
 
+<datalist id="directionLocationList">
+    {% for loc in direction_locations %}
+    <option value="{{ loc }}"></option>
+    {% endfor %}
+</datalist>
+
 <script>
+// XSS-safe HTML escaping for dynamic strings rendered in DOM
+function escapeHtml(val) {
+    return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
 // --- Mode Tab Navigation ---
 document.querySelectorAll('.mode-tab-btn').forEach(btn => {
     btn.addEventListener('click', function() {
@@ -710,7 +1006,7 @@ function renderShapList(container, drivers) {
         const row = document.createElement('div');
         row.className = 'driver-row';
         row.innerHTML = `
-            <div class="driver-name">${driver.feature}</div>
+            <div class="driver-name">${escapeHtml(driver.feature)}</div>
             <div class="driver-bar-container">
                 <div class="driver-bar ${isPos ? 'positive' : 'negative'}" style="width: ${barWidth}%"></div>
             </div>
@@ -723,6 +1019,8 @@ function renderShapList(container, drivers) {
 }
 
 // --- Single Property Valuation Form Handler ---
+let lastSinglePayload = null;
+
 document.getElementById('valuationForm').addEventListener('submit', async function(e) {
     e.preventDefault();
 
@@ -743,8 +1041,10 @@ document.getElementById('valuationForm').addEventListener('submit', async functi
         total_sqft: parseFloat(form.total_sqft.value),
         bhk: parseInt(form.bhk.value),
         bath: parseFloat(form.bath.value),
-        balcony: parseFloat(form.balcony.value)
+        balcony: parseFloat(form.balcony.value),
+        facing: form.facing.value
     };
+    lastSinglePayload = payload;
 
     if (isNaN(payload.total_sqft) || payload.total_sqft <= 0) {
         errorAlert.textContent = "Please enter a valid positive square footage.";
@@ -769,26 +1069,132 @@ document.getElementById('valuationForm').addEventListener('submit', async functi
             throw new Error(data.error || "Valuation request failed. Please check inputs.");
         }
 
-        // 1. Populate Point Prediction & Empirical Range
-        document.getElementById('predictedPrice').textContent = `₹ ${data.prediction.toLocaleString('en-IN', {minimumFractionDigits: 2})} Lakhs`;
-        document.getElementById('predictionRange').textContent = `Empirical Prediction Interval: ₹ ${data.lower_bound.toLocaleString('en-IN', {minimumFractionDigits: 2})} L – ₹ ${data.upper_bound.toLocaleString('en-IN', {minimumFractionDigits: 2})} L`;
-        document.getElementById('intervalWidthText').textContent = `Range Width: ₹ ${data.interval_width.toFixed(2)} Lakhs (Frozen Margin: ± ₹${data.uncertainty_delta.toFixed(2)} Lakhs)`;
+        const expCard = document.getElementById('singleExpDirectionCard');
+        const expTitle = document.getElementById('singleExpTitle');
+        const expBody = document.getElementById('singleExpBody');
+        const expBadge = document.getElementById('singleExpBadge');
+        const exp = data.experimental_direction_valuation;
 
-        // 2. Rare Location Handling
-        const rareAlert = document.getElementById('rareLocationAlert');
-        if (data.is_rare_location) {
-            document.getElementById('rareLocationText').textContent = data.location_note;
-            rareAlert.classList.remove('d-none');
+        if (exp && exp.requested && exp.eligible) {
+            // PRIMARY VALUATION = CATBOOST DIRECTION-AWARE MODEL
+            document.getElementById('singlePrimaryTitle').textContent = `Estimated Property Valuation (${exp.model_tier_label} • ${exp.facing}-facing)`;
+            document.getElementById('predictedPrice').textContent = `₹ ${exp.predicted_price_lakhs.toLocaleString('en-IN', {minimumFractionDigits: 2})} Lakhs`;
+            document.getElementById('predictionRange').textContent = `90% OOF Uncertainty Interval (CatBoost): ₹ ${exp.lower_bound_lakhs.toLocaleString('en-IN', {minimumFractionDigits: 2})} L – ₹ ${exp.upper_bound_lakhs.toLocaleString('en-IN', {minimumFractionDigits: 2})} L`;
+            document.getElementById('intervalWidthText').textContent = `CatBoost OOF Margin: ±₹${exp.oof_margin_lakhs.toFixed(2)} Lakhs | Bengaluru sample n=${exp.bengaluru_sample_count}`;
+
+            // CatBoost-native TreeSHAP (never XGBoost SHAP)
+            const cbShap = exp.shap_explanation;
+            document.getElementById('baseValueBadge').textContent = `CatBoost Baseline E[f(x)]: ₹${cbShap.base_value_lakhs.toFixed(2)}L`;
+            renderShapList(document.getElementById('shapDriversList'), cbShap.feature_contributions);
+
+            // CatBoost Metadata
+            document.getElementById('metaModel').textContent = exp.model_name;
+            document.getElementById('singleMetaPerf').textContent = `Bengaluru Test R² = ${exp.bengaluru_test_r2} | MAE = ₹${exp.bengaluru_test_mae_lakhs} Lakhs`;
+            document.getElementById('singleMetaCalib').textContent = `5-fold grouped CV OOF quantile (±₹${exp.oof_margin_lakhs.toFixed(2)}L)`;
+            document.getElementById('singleMetaCov').textContent = `${(exp.bengaluru_test_coverage * 100).toFixed(1)}% Bengaluru held-out coverage`;
+            document.getElementById('rareLocationAlert').classList.add('d-none');
+
+            // SECONDARY REFERENCE = PRODUCTION XGBOOST (Direction-Independent)
+            expCard.classList.remove('d-none');
+            expTitle.textContent = 'Secondary Direction-Independent Reference (Production XGBoost Model)';
+            expBadge.textContent = 'XGBoost Reference';
+            const sampleBadge = exp.low_sample_warning
+                ? `<span class="badge bg-warning text-dark ms-1">Low Sample (n=${exp.bengaluru_sample_count})</span>`
+                : `<span class="badge bg-light text-dark border ms-1">n=${exp.bengaluru_sample_count}</span>`;
+            expBody.innerHTML = `
+                <div class="fs-5 fw-bold text-dark mb-1">₹ ${data.prediction.toLocaleString('en-IN', {minimumFractionDigits: 2})} Lakhs <span class="fs-6 fw-normal text-muted">(Direction-Independent XGBoost • 90% Interval: ₹${data.lower_bound.toFixed(2)}L – ₹${data.upper_bound.toFixed(2)}L)</span></div>
+                <div class="small mb-1"><strong>Active CatBoost Scope:</strong> ${escapeHtml(exp.model_scope_note)} ${sampleBadge}</div>
+                <div class="small text-muted"><strong>Reliability Warning:</strong> ${escapeHtml(exp.reliability_warnings.direction_difference_uncertainty)}</div>
+            `;
         } else {
-            rareAlert.classList.add('d-none');
+            // PRIMARY VALUATION = PRODUCTION XGBOOST MODEL
+            document.getElementById('singlePrimaryTitle').textContent = 'Estimated Property Valuation (Production XGBoost Model)';
+            document.getElementById('predictedPrice').textContent = `₹ ${data.prediction.toLocaleString('en-IN', {minimumFractionDigits: 2})} Lakhs`;
+            document.getElementById('predictionRange').textContent = `Empirical Prediction Interval: ₹ ${data.lower_bound.toLocaleString('en-IN', {minimumFractionDigits: 2})} L – ₹ ${data.upper_bound.toLocaleString('en-IN', {minimumFractionDigits: 2})} L`;
+            document.getElementById('intervalWidthText').textContent = `Range Width: ₹ ${data.interval_width.toFixed(2)} Lakhs (Frozen Margin: ± ₹${data.uncertainty_delta.toFixed(2)} Lakhs)`;
+
+            const rareAlert = document.getElementById('rareLocationAlert');
+            if (data.is_rare_location) {
+                document.getElementById('rareLocationText').textContent = data.location_note;
+                rareAlert.classList.remove('d-none');
+            } else {
+                rareAlert.classList.add('d-none');
+            }
+
+            const shap = data.shap_explanation;
+            document.getElementById('baseValueBadge').textContent = `City Baseline E[f(x)]: ₹${shap.base_value_lakhs.toFixed(2)}L`;
+            renderShapList(document.getElementById('shapDriversList'), shap.feature_contributions);
+
+            document.getElementById('metaModel').textContent = 'XGBoost Regressor (100 estimators, max_depth=6)';
+            document.getElementById('singleMetaPerf').textContent = 'Test R² = 0.6465 | MAE = ₹34.93 Lakhs';
+            document.getElementById('singleMetaCalib').textContent = 'Out-of-fold 5-fold CV (9,620 samples)';
+            document.getElementById('singleMetaCov').textContent = '89.23% verified on 2,405 test properties';
+
+            if (exp && exp.requested) {
+                expCard.classList.remove('d-none');
+                expTitle.textContent = 'Experimental Direction-Aware Valuation (CatBoost)';
+                expBadge.textContent = 'Fallback to XGBoost';
+                expBody.innerHTML = `
+                    <div class="small"><strong>Not Evaluated by CatBoost:</strong> ${escapeHtml(exp.reason)}</div>
+                    <div class="small text-muted mt-1">Production XGBoost valuation, prediction interval, and SHAP explanation above are active.</div>
+                `;
+            } else if (exp && exp.can_run_8_directions) {
+                expCard.classList.remove('d-none');
+                expTitle.textContent = 'Experimental Direction-Aware Explorer (CatBoost)';
+                expBadge.textContent = 'Optional 8-Direction Explorer';
+                expBody.innerHTML = `
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <span class="small">Facing was not specified. You can run an experimental CatBoost 8-direction comparison using these exact property details.</span>
+                        <button type="button" class="btn btn-sm btn-outline-primary fw-semibold" id="inlineRun8DirBtn">Run 8-Direction Comparison</button>
+                    </div>
+                    <div id="inline8DirContainer" class="mt-3 d-none"></div>
+                `;
+                document.getElementById('inlineRun8DirBtn').addEventListener('click', async function() {
+                    const btn = this;
+                    const container = document.getElementById('inline8DirContainer');
+                    btn.disabled = true;
+                    btn.textContent = 'Running CatBoost...';
+                    try {
+                        const r = await fetch('/predict-directions', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(lastSinglePayload)
+                        });
+                        const d = await r.json();
+                        if (!r.ok) throw new Error(d.error || 'Failed to compute 8-direction comparison.');
+                        const rowsHtml = d.directions.map(item => {
+                            const s = item.diff_from_mean_lakhs >= 0 ? '+' : '';
+                            return `<tr>
+                                <td class="fw-semibold">${item.direction}</td>
+                                <td class="text-end">₹${item.predicted_price_lakhs.toFixed(2)}L</td>
+                                <td class="text-end">${s}₹${item.diff_from_mean_lakhs.toFixed(2)}L</td>
+                                <td class="text-end">${item.bengaluru_sample_count}</td>
+                            </tr>`;
+                        }).join('');
+                        container.innerHTML = `
+                            <div class="small mb-2"><strong>${escapeHtml(d.model_tier_label)}:</strong> ${escapeHtml(d.model_scope_note)}</div>
+                            <div class="table-responsive bg-white rounded border">
+                                <table class="table table-sm mb-0">
+                                    <thead class="table-light"><tr><th>Direction</th><th class="text-end">CatBoost Est.</th><th class="text-end">Diff vs Mean</th><th class="text-end">Sample n</th></tr></thead>
+                                    <tbody>${rowsHtml}</tbody>
+                                </table>
+                            </div>
+                            <div class="small text-muted mt-2">${escapeHtml(d.reliability_warnings.direction_difference_uncertainty.description)}</div>
+                        `;
+                        container.classList.remove('d-none');
+                        btn.textContent = '8-Direction Comparison Loaded';
+                    } catch (err) {
+                        container.innerHTML = `<div class="text-danger small">${escapeHtml(err.message)}</div>`;
+                        container.classList.remove('d-none');
+                        btn.disabled = false;
+                        btn.textContent = 'Retry 8-Direction Comparison';
+                    }
+                });
+            } else {
+                expCard.classList.add('d-none');
+                expBody.innerHTML = '';
+            }
         }
-
-        // 3. Populate SHAP Breakdown
-        const shap = data.shap_explanation;
-        document.getElementById('baseValueBadge').textContent = `City Baseline E[f(x)]: ₹${shap.base_value_lakhs.toFixed(2)}L`;
-        renderShapList(document.getElementById('shapDriversList'), shap.feature_contributions);
-
-        // 4. Metadata & Disclaimers
         document.getElementById('disclaimerText').textContent = data.disclaimer;
 
         resultContainer.style.display = 'block';
@@ -826,7 +1232,8 @@ document.getElementById('compareForm').addEventListener('submit', async function
             total_sqft: parseFloat(form.a_total_sqft.value),
             bhk: parseInt(form.a_bhk.value),
             bath: parseFloat(form.a_bath.value),
-            balcony: parseFloat(form.a_balcony.value)
+            balcony: parseFloat(form.a_balcony.value),
+            facing: form.a_facing.value
         },
         property_b: {
             location: form.b_location.value.trim(),
@@ -835,7 +1242,8 @@ document.getElementById('compareForm').addEventListener('submit', async function
             total_sqft: parseFloat(form.b_total_sqft.value),
             bhk: parseInt(form.b_bhk.value),
             bath: parseFloat(form.b_bath.value),
-            balcony: parseFloat(form.b_balcony.value)
+            balcony: parseFloat(form.b_balcony.value),
+            facing: form.b_facing.value
         }
     };
 
@@ -871,60 +1279,143 @@ document.getElementById('compareForm').addEventListener('submit', async function
         const propA = data.property_a;
         const propB = data.property_b;
         const comp = data.comparison;
+        const dc = data.direction_comparison;
+        const compExpCard = document.getElementById('compareExpDirectionCard');
+        const compExpBody = document.getElementById('compareExpBody');
 
-        // 1. Comparison Headline
-        document.getElementById('compareDiffAmount').textContent = `₹ ${comp.absolute_difference_lakhs.toLocaleString('en-IN', {minimumFractionDigits: 2})} Lakhs`;
-        document.getElementById('compareStatementText').textContent = comp.comparison_statement;
-        document.getElementById('pillPropertyA').textContent = `Property A: ₹${propA.prediction.toFixed(2)}L`;
-        document.getElementById('pillPropertyB').textContent = `Property B: ₹${propB.prediction.toFixed(2)}L`;
-        document.getElementById('pillDiff').textContent = `Difference: ₹${comp.absolute_difference_lakhs.toFixed(2)}L`;
+        if (dc && dc.eligible_for_comparison) {
+            // PRIMARY COMPARISON = CATBOOST DIRECTION-AWARE MODEL (Same Tier for Both)
+            const detA = dc.property_a_detail;
+            const detB = dc.property_b_detail;
+            document.getElementById('comparePrimaryTitle').textContent = `Model-Estimated Price Difference (${dc.model_tier_label})`;
+            document.getElementById('compareDiffAmount').textContent = `₹ ${dc.absolute_difference_lakhs.toLocaleString('en-IN', {minimumFractionDigits: 2})} Lakhs (${dc.absolute_percentage_difference.toFixed(2)}%)`;
+            document.getElementById('compareStatementText').textContent = dc.comparison_statement;
+            document.getElementById('pillPropertyA').textContent = `Property A (${dc.facing_a}): ₹${dc.prediction_a_lakhs.toFixed(2)}L`;
+            document.getElementById('pillPropertyB').textContent = `Property B (${dc.facing_b}): ₹${dc.prediction_b_lakhs.toFixed(2)}L`;
+            document.getElementById('pillDiff').textContent = `Difference: ₹${dc.absolute_difference_lakhs.toFixed(2)}L (${dc.absolute_percentage_difference.toFixed(2)}%)`;
+            document.getElementById('compareContextAlert').innerHTML = `<strong>Active Model (${escapeHtml(dc.model_tier_label)}):</strong> ${escapeHtml(dc.model_scope_note)} ${escapeHtml(dc.reliability_note)}`;
 
-        // 2. Visual Comparison Bars
-        const maxVal = Math.max(propA.upper_bound, propB.upper_bound, propA.prediction, propB.prediction, 1.0);
-        const pctA = Math.min(100, Math.max(15, (propA.prediction / maxVal) * 100));
-        const pctB = Math.min(100, Math.max(15, (propB.prediction / maxVal) * 100));
+            const maxVal = Math.max(detA.upper_bound_lakhs, detB.upper_bound_lakhs, dc.prediction_a_lakhs, dc.prediction_b_lakhs, 1.0);
+            const pctA = Math.min(100, Math.max(15, (dc.prediction_a_lakhs / maxVal) * 100));
+            const pctB = Math.min(100, Math.max(15, (dc.prediction_b_lakhs / maxVal) * 100));
 
-        document.getElementById('visLabelA').textContent = `Property A (${payload.property_a.location})`;
-        document.getElementById('visValA').textContent = `₹${propA.prediction.toFixed(2)}L`;
-        document.getElementById('visFillA').style.width = `${pctA}%`;
-        document.getElementById('visFillA').textContent = `₹${propA.prediction.toFixed(2)}L`;
-        document.getElementById('visIntervalA').textContent = `Interval: ₹${propA.lower_bound.toFixed(2)}L – ₹${propA.upper_bound.toFixed(2)}L (Width: ±₹${propA.uncertainty_delta.toFixed(2)}L)`;
+            document.getElementById('visLabelA').textContent = `Property A (${payload.property_a.location} • ${dc.facing_a})`;
+            document.getElementById('visValA').textContent = `₹${dc.prediction_a_lakhs.toFixed(2)}L`;
+            document.getElementById('visFillA').style.width = `${pctA}%`;
+            document.getElementById('visFillA').textContent = `₹${dc.prediction_a_lakhs.toFixed(2)}L`;
+            document.getElementById('visIntervalA').textContent = `CatBoost 90% OOF Interval: ₹${detA.lower_bound_lakhs.toFixed(2)}L – ₹${detA.upper_bound_lakhs.toFixed(2)}L (±₹${detA.oof_margin_lakhs.toFixed(2)}L)`;
 
-        document.getElementById('visLabelB').textContent = `Property B (${payload.property_b.location})`;
-        document.getElementById('visValB').textContent = `₹${propB.prediction.toFixed(2)}L`;
-        document.getElementById('visFillB').style.width = `${pctB}%`;
-        document.getElementById('visFillB').textContent = `₹${propB.prediction.toFixed(2)}L`;
-        document.getElementById('visIntervalB').textContent = `Interval: ₹${propB.lower_bound.toFixed(2)}L – ₹${propB.upper_bound.toFixed(2)}L (Width: ±₹${propB.uncertainty_delta.toFixed(2)}L)`;
+            document.getElementById('visLabelB').textContent = `Property B (${payload.property_b.location} • ${dc.facing_b})`;
+            document.getElementById('visValB').textContent = `₹${dc.prediction_b_lakhs.toFixed(2)}L`;
+            document.getElementById('visFillB').style.width = `${pctB}%`;
+            document.getElementById('visFillB').textContent = `₹${dc.prediction_b_lakhs.toFixed(2)}L`;
+            document.getElementById('visIntervalB').textContent = `CatBoost 90% OOF Interval: ₹${detB.lower_bound_lakhs.toFixed(2)}L – ₹${detB.upper_bound_lakhs.toFixed(2)}L (±₹${detB.oof_margin_lakhs.toFixed(2)}L)`;
 
-        // 3. Property A Detail Card
-        document.getElementById('compPriceA').textContent = `₹ ${propA.prediction.toFixed(2)} Lakhs`;
-        document.getElementById('compRangeA').textContent = `Interval: ₹ ${propA.lower_bound.toFixed(2)}L – ₹ ${propA.upper_bound.toFixed(2)}L`;
-        document.getElementById('compWidthA').textContent = `Width: ₹ ${propA.interval_width.toFixed(2)}L (±₹${propA.uncertainty_delta.toFixed(2)}L)`;
+            // Property A & B CatBoost Detail Cards + CatBoost-native TreeSHAP
+            document.getElementById('compPriceA').textContent = `₹ ${dc.prediction_a_lakhs.toFixed(2)} Lakhs`;
+            document.getElementById('compRangeA').textContent = `CatBoost OOF Interval: ₹ ${detA.lower_bound_lakhs.toFixed(2)}L – ₹ ${detA.upper_bound_lakhs.toFixed(2)}L`;
+            document.getElementById('compWidthA').textContent = `OOF Margin: ±₹${detA.oof_margin_lakhs.toFixed(2)}L | Sample n=${detA.bengaluru_sample_count}`;
+            document.getElementById('compRareAlertA').classList.add('d-none');
+            renderShapList(document.getElementById('compShapDriversA'), detA.shap_explanation.feature_contributions);
 
-        const rareA = document.getElementById('compRareAlertA');
-        if (propA.is_rare_location) {
-            document.getElementById('compRareTextA').textContent = propA.location_note;
-            rareA.classList.remove('d-none');
+            document.getElementById('compPriceB').textContent = `₹ ${dc.prediction_b_lakhs.toFixed(2)} Lakhs`;
+            document.getElementById('compRangeB').textContent = `CatBoost OOF Interval: ₹ ${detB.lower_bound_lakhs.toFixed(2)}L – ₹ ${detB.upper_bound_lakhs.toFixed(2)}L`;
+            document.getElementById('compWidthB').textContent = `OOF Margin: ±₹${detB.oof_margin_lakhs.toFixed(2)}L | Sample n=${detB.bengaluru_sample_count}`;
+            document.getElementById('compRareAlertB').classList.add('d-none');
+            renderShapList(document.getElementById('compShapDriversB'), detB.shap_explanation.feature_contributions);
+
+            document.getElementById('compareMetaModel').textContent = dc.model_name;
+            document.getElementById('compareMetaPerf').textContent = `Bengaluru Test R² = ${detA.bengaluru_test_r2} | MAE = ₹${detA.bengaluru_test_mae_lakhs} Lakhs`;
+            document.getElementById('compareMetaCalib').textContent = `5-fold grouped CV OOF quantile (±₹${detA.oof_margin_lakhs.toFixed(2)}L)`;
+            document.getElementById('compareMetaCov').textContent = `${(detA.bengaluru_test_coverage * 100).toFixed(1)}% Bengaluru held-out coverage`;
+
+            // Secondary Reference = Production XGBoost
+            compExpCard.classList.remove('d-none');
+            const xgbSign = comp.difference_b_minus_a_lakhs >= 0 ? '+' : '';
+            compExpBody.innerHTML = `
+                <div class="mb-2"><span class="badge bg-secondary">Secondary Direction-Independent Reference (Production XGBoost)</span></div>
+                <div class="row g-2 mb-2">
+                    <div class="col-md-4"><div class="p-2 bg-white border rounded"><strong>XGBoost Property A:</strong> ₹${comp.prediction_a.toFixed(2)}L</div></div>
+                    <div class="col-md-4"><div class="p-2 bg-white border rounded"><strong>XGBoost Property B:</strong> ₹${comp.prediction_b.toFixed(2)}L</div></div>
+                    <div class="col-md-4"><div class="p-2 bg-white border rounded"><strong>XGBoost Diff (B − A):</strong> ${xgbSign}₹${comp.difference_b_minus_a_lakhs.toFixed(2)}L</div></div>
+                </div>
+                <div class="small text-muted mb-1">${escapeHtml(comp.comparison_statement)}</div>
+                <div class="small text-muted"><strong>Reliability Warning:</strong> ${escapeHtml(detA.reliability_warnings.direction_difference_uncertainty)}</div>
+            `;
         } else {
-            rareA.classList.add('d-none');
+            // PRIMARY COMPARISON = PRODUCTION XGBOOST MODEL
+            document.getElementById('comparePrimaryTitle').textContent = 'Model-Estimated Price Difference (Production XGBoost Model)';
+            document.getElementById('compareDiffAmount').textContent = `₹ ${comp.absolute_difference_lakhs.toLocaleString('en-IN', {minimumFractionDigits: 2})} Lakhs`;
+            document.getElementById('compareStatementText').textContent = comp.comparison_statement;
+            document.getElementById('pillPropertyA').textContent = `Property A: ₹${propA.prediction.toFixed(2)}L`;
+            document.getElementById('pillPropertyB').textContent = `Property B: ₹${propB.prediction.toFixed(2)}L`;
+            document.getElementById('pillDiff').textContent = `Difference: ₹${comp.absolute_difference_lakhs.toFixed(2)}L`;
+            document.getElementById('compareContextAlert').innerHTML = `<strong>Valuation Context (Production XGBoost):</strong> Both properties were evaluated independently by the same trained XGBoost valuation model. The comparison shows the difference between the model's estimated prices and does not represent a guaranteed market price.`;
+
+            const maxVal = Math.max(propA.upper_bound, propB.upper_bound, propA.prediction, propB.prediction, 1.0);
+            const pctA = Math.min(100, Math.max(15, (propA.prediction / maxVal) * 100));
+            const pctB = Math.min(100, Math.max(15, (propB.prediction / maxVal) * 100));
+
+            document.getElementById('visLabelA').textContent = `Property A (${payload.property_a.location})`;
+            document.getElementById('visValA').textContent = `₹${propA.prediction.toFixed(2)}L`;
+            document.getElementById('visFillA').style.width = `${pctA}%`;
+            document.getElementById('visFillA').textContent = `₹${propA.prediction.toFixed(2)}L`;
+            document.getElementById('visIntervalA').textContent = `Interval: ₹${propA.lower_bound.toFixed(2)}L – ₹${propA.upper_bound.toFixed(2)}L (Width: ±₹${propA.uncertainty_delta.toFixed(2)}L)`;
+
+            document.getElementById('visLabelB').textContent = `Property B (${payload.property_b.location})`;
+            document.getElementById('visValB').textContent = `₹${propB.prediction.toFixed(2)}L`;
+            document.getElementById('visFillB').style.width = `${pctB}%`;
+            document.getElementById('visFillB').textContent = `₹${propB.prediction.toFixed(2)}L`;
+            document.getElementById('visIntervalB').textContent = `Interval: ₹${propB.lower_bound.toFixed(2)}L – ₹${propB.upper_bound.toFixed(2)}L (Width: ±₹${propB.uncertainty_delta.toFixed(2)}L)`;
+
+            document.getElementById('compPriceA').textContent = `₹ ${propA.prediction.toFixed(2)} Lakhs`;
+            document.getElementById('compRangeA').textContent = `Interval: ₹ ${propA.lower_bound.toFixed(2)}L – ₹ ${propA.upper_bound.toFixed(2)}L`;
+            document.getElementById('compWidthA').textContent = `Width: ₹ ${propA.interval_width.toFixed(2)}L (±₹${propA.uncertainty_delta.toFixed(2)}L)`;
+            const rareA = document.getElementById('compRareAlertA');
+            if (propA.is_rare_location) {
+                document.getElementById('compRareTextA').textContent = propA.location_note;
+                rareA.classList.remove('d-none');
+            } else {
+                rareA.classList.add('d-none');
+            }
+            renderShapList(document.getElementById('compShapDriversA'), propA.shap_explanation.feature_contributions);
+
+            document.getElementById('compPriceB').textContent = `₹ ${propB.prediction.toFixed(2)} Lakhs`;
+            document.getElementById('compRangeB').textContent = `Interval: ₹ ${propB.lower_bound.toFixed(2)}L – ₹ ${propB.upper_bound.toFixed(2)}L`;
+            document.getElementById('compWidthB').textContent = `Width: ₹ ${propB.interval_width.toFixed(2)}L (±₹${propB.uncertainty_delta.toFixed(2)}L)`;
+            const rareB = document.getElementById('compRareAlertB');
+            if (propB.is_rare_location) {
+                document.getElementById('compRareTextB').textContent = propB.location_note;
+                rareB.classList.remove('d-none');
+            } else {
+                rareB.classList.add('d-none');
+            }
+            renderShapList(document.getElementById('compShapDriversB'), propB.shap_explanation.feature_contributions);
+
+            document.getElementById('compareMetaModel').textContent = 'XGBoost Regressor (100 estimators, max_depth=6)';
+            document.getElementById('compareMetaPerf').textContent = 'Test R² = 0.6465 | MAE = ₹34.93 Lakhs';
+            document.getElementById('compareMetaCalib').textContent = 'Out-of-fold 5-fold CV (9,620 samples)';
+            document.getElementById('compareMetaCov').textContent = '89.23% verified on 2,405 test properties';
+
+            if (dc && dc.reason) {
+                compExpCard.classList.remove('d-none');
+                let singleHtml = '';
+                if (dc.single_available_estimate && dc.single_available_estimate.detail) {
+                    const sa = dc.single_available_estimate;
+                    const sd = sa.detail;
+                    singleHtml = `
+                        <div class="mt-2 p-2 bg-white border rounded">
+                            <div class="small fw-bold mb-1">Available Experimental Estimate — ${escapeHtml(sa.property_label)} (${escapeHtml(sd.model_tier_label)} • ${escapeHtml(sd.facing)}-facing): ₹${sd.predicted_price_lakhs.toFixed(2)} Lakhs</div>
+                            <div class="small text-muted">90% OOF Interval: ₹${sd.lower_bound_lakhs.toFixed(2)}L – ₹${sd.upper_bound_lakhs.toFixed(2)}L (n=${sd.bengaluru_sample_count}). ${escapeHtml(sd.model_scope_note)}</div>
+                        </div>
+                    `;
+                }
+                compExpBody.innerHTML = `<div class="small"><strong>Fallback to Production XGBoost:</strong> ${escapeHtml(dc.reason)}</div>${singleHtml}`;
+            } else {
+                compExpCard.classList.add('d-none');
+                compExpBody.innerHTML = '';
+            }
         }
-        renderShapList(document.getElementById('compShapDriversA'), propA.shap_explanation.feature_contributions);
-
-        // 4. Property B Detail Card
-        document.getElementById('compPriceB').textContent = `₹ ${propB.prediction.toFixed(2)} Lakhs`;
-        document.getElementById('compRangeB').textContent = `Interval: ₹ ${propB.lower_bound.toFixed(2)}L – ₹ ${propB.upper_bound.toFixed(2)}L`;
-        document.getElementById('compWidthB').textContent = `Width: ₹ ${propB.interval_width.toFixed(2)}L (±₹${propB.uncertainty_delta.toFixed(2)}L)`;
-
-        const rareB = document.getElementById('compRareAlertB');
-        if (propB.is_rare_location) {
-            document.getElementById('compRareTextB').textContent = propB.location_note;
-            rareB.classList.remove('d-none');
-        } else {
-            rareB.classList.add('d-none');
-        }
-        renderShapList(document.getElementById('compShapDriversB'), propB.shap_explanation.feature_contributions);
-
-        // 5. Disclaimer
         document.getElementById('compareDisclaimerText').textContent = data.disclaimer;
 
         resultContainer.style.display = 'block';
@@ -939,6 +1430,126 @@ document.getElementById('compareForm').addEventListener('submit', async function
         submitBtn.disabled = false;
     }
 });
+
+// ==========================================
+// 4. EXPERIMENTAL 8-DIRECTION HANDLER
+// ==========================================
+const directionForm = document.getElementById('directionForm');
+if (directionForm) {
+    directionForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const submitBtn = document.getElementById('dirSubmitBtn');
+        const btnText = document.getElementById('dirBtnText');
+        const btnSpinner = document.getElementById('dirBtnSpinner');
+        const errorAlert = document.getElementById('directionErrorAlert');
+        const resultSection = document.getElementById('directionResultSection');
+
+        errorAlert.classList.add('d-none');
+        resultSection.style.display = 'none';
+        btnText.textContent = "Running CatBoost Inference...";
+        btnSpinner.classList.remove('d-none');
+        submitBtn.disabled = true;
+
+        const payload = {
+            location: document.getElementById('dirLocationInput').value,
+            area_type: document.getElementById('dirAreaTypeInput').value,
+            availability: document.getElementById('dirAvailabilityInput').value,
+            total_sqft: parseFloat(document.getElementById('dirSqftInput').value),
+            bhk: parseInt(document.getElementById('dirBhkInput').value, 10),
+            bath: parseFloat(document.getElementById('dirBathInput').value),
+            balcony: parseFloat(document.getElementById('dirBalconyInput').value)
+        };
+
+        try {
+            const response = await fetch('/predict-directions', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.error || "Experimental direction request failed.");
+            }
+
+            const tierBadge = document.getElementById('dirTierBadge');
+            tierBadge.textContent = data.model_tier_label;
+            tierBadge.className = data.model_tier === 'neighbourhood_aware'
+                ? 'badge bg-primary me-2'
+                : 'badge bg-warning text-dark me-2';
+            document.getElementById('dirScopeNote').textContent = data.model_scope_note;
+
+            const obs = data.numerical_observations;
+            document.getElementById('dirMeanPrice').textContent = `₹${obs.mean_prediction_lakhs.toFixed(2)}L`;
+            document.getElementById('dirSpreadPrice').textContent = `₹${obs.spread_lakhs.toFixed(2)}L`;
+            document.getElementById('dirHighestObs').textContent = obs.highest_direction;
+            document.getElementById('dirHighestVal').textContent = `₹${obs.max_prediction_lakhs.toFixed(2)}L (numerical obs.)`;
+            document.getElementById('dirLowestObs').textContent = obs.lowest_direction;
+            document.getElementById('dirLowestVal').textContent = `₹${obs.min_prediction_lakhs.toFixed(2)}L (numerical obs.)`;
+            document.getElementById('dirObservationNote').textContent = obs.observation_note;
+
+            const dirs = data.directions;
+            const maxPrice = Math.max(...dirs.map(d => d.predicted_price_lakhs), 1);
+
+            // Render visual bars
+            const chartContainer = document.getElementById('dirChartContainer');
+            chartContainer.innerHTML = '';
+            dirs.forEach(item => {
+                const widthPct = Math.max((item.predicted_price_lakhs / maxPrice) * 100, 5);
+                const sign = item.diff_from_mean_lakhs >= 0 ? '+' : '';
+                const row = document.createElement('div');
+                row.className = 'd-flex align-items-center gap-3 mb-2';
+                row.innerHTML = `
+                    <div style="width: 100px; font-weight: 600; font-size: 0.9rem;">${item.direction}</div>
+                    <div class="dir-bar-track">
+                        <div class="dir-bar-fill" style="width: ${widthPct.toFixed(1)}%;"></div>
+                    </div>
+                    <div style="width: 155px; text-align: right; font-size: 0.88rem; font-weight: 600;">
+                        ₹${item.predicted_price_lakhs.toFixed(2)}L <span class="text-muted fw-normal">(${sign}${item.diff_from_mean_lakhs.toFixed(2)}L)</span>
+                    </div>
+                `;
+                chartContainer.appendChild(row);
+            });
+
+            // Render table
+            const tbody = document.getElementById('dirTableBody');
+            tbody.innerHTML = '';
+            dirs.forEach(item => {
+                const sign = item.diff_from_mean_lakhs >= 0 ? '+' : '';
+                const diffClass = item.diff_from_mean_lakhs > 0 ? 'text-success' : (item.diff_from_mean_lakhs < 0 ? 'text-danger' : 'text-muted');
+                const badge = item.low_sample_warning
+                    ? '<span class="badge bg-warning text-dark">Low Sample Warning</span>'
+                    : '<span class="badge bg-light text-dark border">Adequate Sample</span>';
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="fw-semibold">${item.direction}</td>
+                    <td class="text-end fw-semibold">₹${item.predicted_price_lakhs.toFixed(2)}</td>
+                    <td class="text-end ${diffClass}">${sign}₹${item.diff_from_mean_lakhs.toFixed(2)} (${sign}${item.pct_diff_from_mean.toFixed(2)}%)</td>
+                    <td class="text-end">${item.bengaluru_sample_count}</td>
+                    <td>${badge}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            const rel = data.reliability_warnings;
+            document.getElementById('dirOverallUncertaintyText').textContent = rel.overall_prediction_uncertainty.description;
+            document.getElementById('dirDiffUncertaintyText').textContent = rel.direction_difference_uncertainty.description;
+            document.getElementById('dirMetaAlgo').textContent = data.model_metadata.algorithm;
+            document.getElementById('dirAreaNote').textContent = rel.area_type_compatibility_note;
+
+            resultSection.style.display = 'block';
+            resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } catch (err) {
+            errorAlert.textContent = err.message;
+            errorAlert.classList.remove('d-none');
+        } finally {
+            btnText.textContent = "Run Experimental 8-Direction Comparison";
+            btnSpinner.classList.add('d-none');
+            submitBtn.disabled = false;
+        }
+    });
+}
 </script>
 
 </body>

@@ -1,0 +1,27 @@
+{
+  "integrity": {
+    "model.bin": {
+      "expected": "10b928b5c624b67f39269705ab808fa101d8146f5c71379cfbe2d39497586df4",
+      "current": "10b928b5c624b67f39269705ab808fa101d8146f5c71379cfbe2d39497586df4",
+      "match": true
+    },
+    "data/bengaluru_house_prices.csv": {
+      "expected": "23ddf71be7d79a259b62e125b9d56cb531f9d051b0da650c0fe7cc82365a1015",
+      "current": "23ddf71be7d79a259b62e125b9d56cb531f9d051b0da650c0fe7cc82365a1015",
+      "match": true
+    }
+  },
+  "profiles_tested": 104,
+  "total_direction_predictions": 832,
+  "tier1_profiles": 61,
+  "tier2_profiles": 43,
+  "nan_or_inf_count": 0,
+  "non_positive_count": 0,
+  "reproducibility_mismatches": 0,
+  "extreme_boundary_ok": true,
+  "all_197_routing": {
+    "tier1": 112,
+    "tier2": 85,
+    "total": 197
+  }
+}

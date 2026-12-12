@@ -1,0 +1,29 @@
+{
+  "browser": "Playwright Chromium (headless)",
+  "console_errors": [],
+  "page_errors": [],
+  "viewport_checks": {
+    "desktop": {
+      "width": 1440,
+      "height": 900,
+      "horizontal_overflow": false
+    },
+    "tablet": {
+      "width": 768,
+      "height": 1024,
+      "horizontal_overflow": false
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "horizontal_overflow": false
+    }
+  },
+  "screenshots": [
+    "qa_reports/phase8/screenshots/tab1_single_catboost.png",
+    "qa_reports/phase8/screenshots/tab2_compare_catboost.png",
+    "qa_reports/phase8/screenshots/tab3_8dir_experimental.png",
+    "qa_reports/phase8/screenshots/mobile_responsive.png"
+  ],
+  "e2e_passed": true
+}

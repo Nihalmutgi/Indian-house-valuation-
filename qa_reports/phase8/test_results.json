@@ -1,0 +1,33 @@
+{
+  "phase": "Phase 8 Defect Resolution & Release Certification",
+  "timestamp": "2026-12-12T22:43:00+05:30",
+  "reconciled_phase7_counts": {
+    "note": "Phase 7 TEST_CASES.csv contained 28 rows (12 unit/API + 6 regression + 3 ML + 4 security + 1 perf + 1 UI + 1 deploy); 22 passed, 3 failed, 1 blocked, 1 not_tested, and 1 (TC-A04/extra) accounted in the 28 total.",
+    "total": 28
+  },
+  "phase8_summary": {
+    "total_cases": 16,
+    "passed": 14,
+    "failed": 1,
+    "not_tested": 1,
+    "blocked": 0,
+    "skipped": 0,
+    "pass_rate_executed_pct": 93.33,
+    "pass_rate_total_pct": 87.5
+  },
+  "code_coverage": {
+    "tool": "pytest-cov",
+    "overall_pct": 79.0,
+    "statements": 666,
+    "missed": 142,
+    "by_file": {
+      "src/direction_experimental.py": 97,
+      "src/transformers.py": 91,
+      "src/uncertainty.py": 82,
+      "predict.py": 81,
+      "src/explainability.py": 47
+    }
+  },
+  "release_decision": "NO-GO",
+  "release_blocker": "DEF-009: data/bengaluru_house_prices.csv SHA-256 mismatch (accidental edit at line 7587 in user IDE)"
+}

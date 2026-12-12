@@ -1,0 +1,11 @@
+id,category,title,status,evidence
+TC-8B-01,Data_Integrity,Restore data/bengaluru_house_prices.csv & verify SHA-256 (TEST 5),PASS,predict_test.py TEST 5
+TC-8B-02,ML_Integrity,Verify all 3 trained model SHA-256 hashes unmodified,PASS,baseline_hashes.json
+TC-8B-03,ML_Validation,832 CatBoost predictions & 197 locality routing checks,PASS,qa_reports/ml_validation_results.json
+TC-8B-04,Regression,Full predict_test.py suite (TEST 1-8) on Waitress WSGI,PASS,Waitress :9696
+TC-8B-05,Coverage,Expanded pytest suite (15/15) achieves 90% coverage (>=85% target),PASS,qa_reports/phase8b/coverage.json
+TC-8B-06,Deployment,Clean waitress-serve startup on :9697 (/health & /predict),PASS,waitress-serve :9697
+TC-8B-07,Performance,Sustained load (1100 reqs): 0 HTTP 500s & 0 other errors,PASS,qa_reports/phase8/sustained_perf_results.json
+TC-8B-08,Security,Bandit review (0 actionable issues) & pip-audit (0 CVEs),PASS,qa_reports/phase8/pip_audit_after_fix.json
+TC-8B-09,Deployment,Docker build test (docker CLI not installed locally),NOT_TESTED,Dockerfile verified statically
+TC-8B-10,Compatibility,Safari & Firefox browser tests,NOT_TESTED,Chromium Playwright passed; Firefox/Safari not run

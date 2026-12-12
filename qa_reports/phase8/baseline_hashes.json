@@ -1,0 +1,6 @@
+{
+  "model.bin": "10b928b5c624b67f39269705ab808fa101d8146f5c71379cfbe2d39497586df4",
+  "experiments/direction_model_catboost/catboost_direction_model.pkl": "47d67a0c4557deb03273691c2af0d2fc0ecb8e0c1bd31113d63742ff4d9aaa7c",
+  "experiments/direction_fallback/catboost_city_direction_model.pkl": "6cca00e4790f14be9dda2d205d7dd8b7683bbfe54fac94e8ea2a575aa7964d79",
+  "data/bengaluru_house_prices.csv": "23ddf71be7d79a259b62e125b9d56cb531f9d051b0da650c0fe7cc82365a1015"
+}

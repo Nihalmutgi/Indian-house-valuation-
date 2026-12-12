@@ -1,0 +1,65 @@
+{
+  "wsgi_server": "waitress 3.0.2",
+  "rss_initial_mb": 255.55,
+  "rss_after_warmup_mb": 258.37,
+  "warmup": {
+    "requests": 100,
+    "elapsed_sec": 2.209,
+    "rps": 45.27,
+    "p50_ms": 204.44,
+    "p95_ms": 269.45,
+    "p99_ms": 317.48,
+    "http_500_count": 0,
+    "other_errors": 0
+  },
+  "sustained_batches": [
+    {
+      "requests": 250,
+      "elapsed_sec": 5.846,
+      "rps": 42.76,
+      "p50_ms": 215.4,
+      "p95_ms": 293.85,
+      "p99_ms": 375.74,
+      "http_500_count": 0,
+      "other_errors": 0,
+      "batch": 1,
+      "rss_mb_after": 259.04
+    },
+    {
+      "requests": 250,
+      "elapsed_sec": 6.289,
+      "rps": 39.75,
+      "p50_ms": 244.13,
+      "p95_ms": 319.36,
+      "p99_ms": 346.56,
+      "http_500_count": 0,
+      "other_errors": 0,
+      "batch": 2,
+      "rss_mb_after": 261.08
+    },
+    {
+      "requests": 250,
+      "elapsed_sec": 6.711,
+      "rps": 37.25,
+      "p50_ms": 247.87,
+      "p95_ms": 358.03,
+      "p99_ms": 469.4,
+      "http_500_count": 0,
+      "other_errors": 0,
+      "batch": 3,
+      "rss_mb_after": 262.43
+    },
+    {
+      "requests": 250,
+      "elapsed_sec": 7.611,
+      "rps": 32.85,
+      "p50_ms": 278.57,
+      "p95_ms": 410.7,
+      "p99_ms": 525.85,
+      "http_500_count": 0,
+      "other_errors": 0,
+      "batch": 4,
+      "rss_mb_after": 263.63
+    }
+  ]
+}

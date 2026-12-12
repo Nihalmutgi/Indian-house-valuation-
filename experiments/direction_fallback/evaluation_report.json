@@ -1,0 +1,266 @@
+{
+  "locality_coverage_audit": {
+    "xgboost_frequent_total": 197,
+    "catboost_verified_total": 239,
+    "exact_matches_count": 105,
+    "exact_matches_pct": 53.3,
+    "safe_alias_matches_count": 7,
+    "safe_alias_matches": {
+      "Battarahalli": "Bhattarahalli",
+      "Dodda Nekkundi": "Doddanekundi",
+      "Kanakpura Road": "kanakapura road",
+      "Kodigehaali": "Kodigehalli",
+      "Kothannur": "Kothanur",
+      "Margondanahalli": "Maragondanahalli",
+      "Raja Rajeshwari Nagar": "Rajarajeshwari nagar"
+    },
+    "neighbourhood_tier_total_count": 112,
+    "neighbourhood_tier_pct": 56.85,
+    "city_fallback_tier_count": 85,
+    "city_fallback_tier_pct": 43.15,
+    "combined_two_tier_coverage_pct": 100.0,
+    "sample_fallback_localities": [
+      "1st Phase JP Nagar",
+      "5th Phase JP Nagar",
+      "6th Phase JP Nagar",
+      "8th Phase JP Nagar",
+      "9th Phase JP Nagar",
+      "Akshaya Nagar",
+      "Ambedkar Nagar",
+      "Amruthahalli",
+      "Anandapura",
+      "Ardendale",
+      "BTM 2nd Stage",
+      "Babusapalaya",
+      "Banashankari Stage II",
+      "Banashankari Stage III",
+      "Banashankari Stage V",
+      "Bannerghatta Road",
+      "Basavangudi",
+      "Basaveshwara Nagar",
+      "Benson Town",
+      "Bharathi Nagar",
+      "Bhoganhalli",
+      "Billekahalli",
+      "Bisuvanahalli",
+      "Bommasandra Industrial Area",
+      "CV Raman Nagar"
+    ]
+  },
+  "city_fallback_5fold_cv": {
+    "mean_model_a_no_facing": {
+      "r2": 0.6822,
+      "mae": 35.29,
+      "rmse": 93.8
+    },
+    "mean_model_b_with_facing": {
+      "r2": 0.6878,
+      "mae": 35.36,
+      "rmse": 92.61
+    },
+    "paired_ttest_b_minus_a": {
+      "delta_r2_mean": 0.00566,
+      "r2_p_value": 0.78799,
+      "delta_mae_mean": 0.078,
+      "mae_p_value": 0.55224
+    }
+  },
+  "held_out_grouped_test": {
+    "all_india_a": {
+      "r2": 0.7012,
+      "mae": 34.25,
+      "rmse": 89.88,
+      "n": 7641
+    },
+    "all_india_b": {
+      "r2": 0.7119,
+      "mae": 34.58,
+      "rmse": 88.26,
+      "n": 7641
+    },
+    "bengaluru_a": {
+      "r2": 0.6475,
+      "mae": 46.71,
+      "rmse": 70.99,
+      "n": 282
+    },
+    "bengaluru_b": {
+      "r2": 0.6456,
+      "mae": 46.86,
+      "rmse": 71.18,
+      "n": 282
+    }
+  },
+  "bengaluru_oof_performance": {
+    "oof_a": {
+      "r2": 0.6514,
+      "mae": 50.0,
+      "rmse": 95.14,
+      "n": 1128
+    },
+    "oof_b": {
+      "r2": 0.6664,
+      "mae": 49.75,
+      "rmse": 93.07,
+      "n": 1128
+    },
+    "per_direction_oos": {
+      "North": {
+        "total_n": 290,
+        "sufficient_for_r2": true,
+        "catboost_city_a": {
+          "r2": 0.7429,
+          "mae": 42.07,
+          "rmse": 61.71,
+          "n": 290
+        },
+        "catboost_city_b": {
+          "r2": 0.7337,
+          "mae": 42.72,
+          "rmse": 62.8,
+          "n": 290
+        }
+      },
+      "North-East": {
+        "total_n": 131,
+        "sufficient_for_r2": true,
+        "catboost_city_a": {
+          "r2": 0.5727,
+          "mae": 55.04,
+          "rmse": 94.02,
+          "n": 131
+        },
+        "catboost_city_b": {
+          "r2": 0.5936,
+          "mae": 54.3,
+          "rmse": 91.7,
+          "n": 131
+        }
+      },
+      "East": {
+        "total_n": 690,
+        "sufficient_for_r2": true,
+        "catboost_city_a": {
+          "r2": 0.6296,
+          "mae": 54.13,
+          "rmse": 109.25,
+          "n": 690
+        },
+        "catboost_city_b": {
+          "r2": 0.6472,
+          "mae": 53.97,
+          "rmse": 106.63,
+          "n": 690
+        }
+      },
+      "South-East": {
+        "total_n": 15,
+        "sufficient_for_r2": true,
+        "catboost_city_a": {
+          "r2": 0.4837,
+          "mae": 63.95,
+          "rmse": 91.39,
+          "n": 15
+        },
+        "catboost_city_b": {
+          "r2": 0.5421,
+          "mae": 57.03,
+          "rmse": 86.07,
+          "n": 15
+        }
+      },
+      "South": {
+        "total_n": 36,
+        "sufficient_for_r2": true,
+        "catboost_city_a": {
+          "r2": 0.8163,
+          "mae": 33.32,
+          "rmse": 47.6,
+          "n": 36
+        },
+        "catboost_city_b": {
+          "r2": 0.8215,
+          "mae": 32.65,
+          "rmse": 46.93,
+          "n": 36
+        }
+      },
+      "South-West": {
+        "total_n": 14,
+        "sufficient_for_r2": false,
+        "mae_a": 38.64,
+        "mae_b": 39.38
+      },
+      "West": {
+        "total_n": 208,
+        "sufficient_for_r2": true,
+        "catboost_city_a": {
+          "r2": 0.7415,
+          "mae": 41.16,
+          "rmse": 58.62,
+          "n": 208
+        },
+        "catboost_city_b": {
+          "r2": 0.746,
+          "mae": 40.53,
+          "rmse": 58.11,
+          "n": 208
+        }
+      },
+      "North-West": {
+        "total_n": 26,
+        "sufficient_for_r2": true,
+        "catboost_city_a": {
+          "r2": 0.5625,
+          "mae": 59.51,
+          "rmse": 82.08,
+          "n": 26
+        },
+        "catboost_city_b": {
+          "r2": 0.5429,
+          "mae": 60.59,
+          "rmse": 83.9,
+          "n": 26
+        }
+      }
+    }
+  },
+  "uncertainty_90pct_oof": {
+    "q90_margin_lakhs_b": 75.65,
+    "test_coverage_all_b": 0.9051,
+    "test_coverage_blr_b": 0.8227
+  },
+  "shap_bengaluru_test_mean_abs": {
+    "city": 20.914,
+    "area_type": 7.349,
+    "total_sqft": 36.075,
+    "bhk": 4.215,
+    "bath": 14.92,
+    "balcony": 0.805,
+    "facing": 1.672
+  },
+  "counterfactual_stability_5fold": {
+    "blr_2bhk_1000_carpet": {
+      "fold_spreads_lakhs": [
+        9.12,
+        8.15,
+        3.39,
+        7.84,
+        2.97
+      ],
+      "mean_spread_lakhs": 6.29,
+      "mean_pairwise_spearman": 0.338
+    },
+    "blr_3bhk_1500_super": {
+      "fold_spreads_lakhs": [
+        8.2,
+        10.31,
+        4.7,
+        9.96,
+        6.51
+      ],
+      "mean_spread_lakhs": 7.94,
+      "mean_pairwise_spearman": 0.619
+    }
+  }
+}

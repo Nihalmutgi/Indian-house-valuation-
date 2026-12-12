@@ -90,8 +90,10 @@ outputs/
 reports/generated/
 plots/generated/
 
-# 11. Legacy / Obsolete Model Backups
+# 11. Legacy / Obsolete Model Backups & Large Candidate Datasets
 model_legacy_backup.bin
+data/candidate/
+.qa_venv/
 
 # ==============================================================================
 # Explicit Project Allowlist (Guaranteed Tracked Assets)

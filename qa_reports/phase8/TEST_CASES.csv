@@ -1,0 +1,17 @@
+id,category,title,status,evidence
+TC-U01,Unit,All 7 verified locality aliases & Tier 1/2 routing,PASS,qa_reports/phase8/test_phase8_pytest.py
+TC-U02,Unit,Direction engine validations & optional facing branches,PASS,qa_reports/phase8/test_phase8_pytest.py
+TC-U03,Unit,RareCategoryGrouper & Uncertainty & Explainer direct checks,PASS,qa_reports/phase8/test_phase8_pytest.py
+TC-A01,API,GET /health & / & /locations & security headers,PASS,qa_reports/phase8/test_phase8_pytest.py
+TC-A02,API,POST /predict validation branches & 413 payload limit,PASS,qa_reports/phase8/test_phase8_pytest.py
+TC-A03,API,Rate limiter enforces HTTP 429 on burst,PASS,qa_reports/phase8/test_phase8_pytest.py
+TC-A04,API,POST /compare flat & nested & error branches,PASS,qa_reports/phase8/test_phase8_pytest.py
+TC-A05,API,POST /predict-directions Tier 1 & Tier 2 & rejections,PASS,qa_reports/phase8/test_phase8_pytest.py
+TC-E2E01,E2E_Browser,Playwright Chromium Tab 1-3 & desktop/tablet/mobile overflow,PASS,qa_reports/phase8/playwright_results.json
+TC-E2E02,E2E_Browser,Safari & Firefox cross-browser verification,NOT_TESTED,Playwright Chromium-only installed
+TC-SEC01,Security,Bandit SAST scan on predict.py & src/,PASS,qa_reports/phase8/bandit_report.json
+TC-SEC02,Security,pip-audit CVE scan after flask 3.1.3 & requests 2.33.0 upgrade,PASS,qa_reports/phase8/pip_audit_after_fix.json (0 CVEs)
+TC-PERF01,Performance,Waitress sustained load (1100 reqs) & RSS memory stabilization (255.55->263.63 MB),PASS,qa_reports/phase8/sustained_perf_results.json
+TC-ML01,ML_Integrity,All 3 trained model artifact SHA-256 hashes identical before & after,PASS,qa_reports/phase8/baseline_hashes.json
+TC-ML02,ML_Integrity,data/bengaluru_house_prices.csv SHA-256 integrity (line 7587 edited),FAIL,DEF-009 (predict_test.py TEST 5)
+TC-REG01,Regression,predict_test.py functional suite (TEST 1-4 & 6-8) on Waitress,PASS,Waitress live server output

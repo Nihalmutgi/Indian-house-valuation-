@@ -1,0 +1,119 @@
+{
+  "tests_run": 12,
+  "failures": 0,
+  "errors": 0,
+  "overall_coverage_pct": 52.22,
+  "file_coverage": {
+    "src/direction_experimental.py": {
+      "executable_lines": 509,
+      "executed_lines": 304,
+      "coverage_pct": 59.72
+    },
+    "src/uncertainty.py": {
+      "executable_lines": 53,
+      "executed_lines": 19,
+      "coverage_pct": 35.85
+    },
+    "src/explainability.py": {
+      "executable_lines": 177,
+      "executed_lines": 56,
+      "coverage_pct": 31.64
+    },
+    "src/transformers.py": {
+      "executable_lines": 26,
+      "executed_lines": 6,
+      "coverage_pct": 23.08
+    },
+    "predict.py": {
+      "executable_lines": 405,
+      "executed_lines": 226,
+      "coverage_pct": 55.8
+    }
+  },
+  "cases": [
+    {
+      "id": "TC-U01",
+      "category": "Unit",
+      "title": "All 7 verified locality aliases resolve to Tier 1",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "TC-U02",
+      "category": "Unit",
+      "title": "Tier 1 exact & Tier 2 fallback routing",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "TC-U03",
+      "category": "Unit",
+      "title": "All 8 directions normalized & Not Specified handled",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "TC-U04",
+      "category": "Unit",
+      "title": "Unsupported area types & Under Construction rejected",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "TC-U05",
+      "category": "Unit",
+      "title": "Numeric bounds & malformed inputs rejected cleanly",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "TC-U06",
+      "category": "Unit",
+      "title": "Invalid facing & ineligible optional facing handled",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "TC-U07",
+      "category": "Unit",
+      "title": "8-direction Tier 1 & Tier 2 inference outputs verified",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "TC-A01",
+      "category": "API",
+      "title": "GET / and GET /locations return 200 & 197 locations",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "TC-A02",
+      "category": "API",
+      "title": "Unsupported HTTP methods return 405",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "TC-A03",
+      "category": "API",
+      "title": "Empty, malformed JSON, non-dict & oversized payloads never 500",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "TC-A04",
+      "category": "API",
+      "title": "/predict edge cases & extra fields handled cleanly",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "TC-F01",
+      "category": "Functional",
+      "title": "All 81 Compare direction combinations verified",
+      "status": "PASS",
+      "detail": ""
+    }
+  ]
+}

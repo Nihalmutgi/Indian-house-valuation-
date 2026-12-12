@@ -7,10 +7,14 @@ An academically rigorous, end-to-end Machine Learning property appraisal system 
 ## 1. Project Overview
 
 Predicting residential property prices requires accounting for spatial premiums, physical dimensions, structural configurations, and market uncertainty. This project implements an intelligent, transparent valuation engine:
-* **Point Valuation:** Predicts expected property prices in **Lakhs (INR)** using an optimized **XGBoost Regressor**.
-* **Empirical Prediction Interval:** Calibrated from out-of-fold cross-validation residuals ($\pm ₹69.00\text{ Lakhs}$ margin, achieving **89.23% independent test coverage**).
-* **Explainable AI (TreeSHAP):** Decomposes every individual property valuation into seven human-understandable real-estate contribution drivers relative to the citywide baseline ($E[f(x)] = ₹111.71\text{ Lakhs}$).
-* **Production Web Interface:** Interactive Flask application with autocomplete for 197 frequent Bengaluru localities and server-side input validation.
+* **Point Valuation (Production):** Predicts expected property prices in **Lakhs (INR)** using an optimized **XGBoost Regressor** (`model.bin`).
+* **Experimental Two-Tier Direction-Aware Valuation (CatBoost):** Optional facing-direction analysis across 8 compass directions (`North` through `North-West`) for ready-to-move apartments (`Carpet Area` / `Super built-up Area`), using a **Tier 1 Neighbourhood-Aware CatBoost** model (239 verified Bengaluru localities + 7 verified spelling aliases) and a **Tier 2 City-Level CatBoost Fallback** (all other Bengaluru localities).
+* **Three Interactive Modes:**
+  1. **Single Property Valuation** (XGBoost primary when direction is `Not Specified`; CatBoost primary + XGBoost secondary reference when an eligible direction is selected, plus inline 8-direction explorer).
+  2. **Compare Two Properties** (supports independent facing directions, same-tier CatBoost alignment for mixed-tier localities, absolute & percentage differences, and XGBoost fallback/secondary reference).
+  3. **8-Direction Comparison (Experimental)** (batch CatBoost inference across all 8 directions with sample counts and reliability warnings).
+* **Empirical Prediction Interval & TreeSHAP:** Model-specific uncertainty intervals and TreeSHAP attributions (never mixing XGBoost and CatBoost explanations or intervals).
+* **Production Web Interface:** Interactive Flask + Waitress application with XSS-safe DOM rendering, security headers, rate limiting, and `/health` readiness checks.
 
 ---
 
@@ -102,6 +106,48 @@ Instead of assuming parametric normality ($y \pm 1.96 \times \text{RMSE}$), the 
 
 ---
 
+## 6A. Experimental Two-Tier Direction-Aware Architecture (CatBoost)
+
+To evaluate facing direction without altering the production XGBoost pipeline, two isolated **CatBoost Regressor** models (`600` iterations, `depth=6`, `learning_rate=0.08`) were trained on genuine direction-labelled Indian residential listings (`30,565` train / `7,641` held-out test, grouped by `project_group` with `0` overlap):
+
+* **Tier 1 — Neighbourhood-Aware CatBoost (`experiments/direction_model_catboost/catboost_direction_model.pkl`):**
+  * Covers `239` verified Bengaluru localities plus `7` verified spelling aliases (`112 / 197` = **56.85%** of XGBoost frequent localities).
+  * Bengaluru held-out test (`n=332`): $R^2 = 0.7077$, $\text{MAE} = ₹48.41\text{L}$, 90% OOF quantile margin $\pm ₹75.96\text{L}$ (`83.13%` Bengaluru coverage).
+* **Tier 2 — City-Level CatBoost Fallback (`experiments/direction_fallback/catboost_city_direction_model.pkl`):**
+  * Trained without `neighbourhood` to cover the remaining `85 / 197` (**43.15%**) Bengaluru localities (e.g., `1st Phase JP Nagar`, `Electronic City Phase II`), bringing combined two-tier coverage to **100%** of the `197` Bengaluru localities.
+  * Bengaluru held-out test (`n=282`): $R^2 = 0.6456$, $\text{MAE} = ₹46.86\text{L}$, 90% OOF quantile margin $\pm ₹75.65\text{L}$ (`82.27%` Bengaluru coverage).
+  * **Limitation:** City-level predictions do not account for the selected neighbourhood's individual price characteristics.
+
+### Known Statistical Limitations (Direction-Aware Models)
+* **Non-Significant Overall Gain:** In 5-fold grouped CV, adding `facing` did not produce a statistically significant accuracy improvement (Tier 1: $\Delta R^2 = +0.0166, p = 0.198$; Tier 2: $\Delta R^2 = +0.0057, p = 0.788$).
+* **Sparse Bengaluru Directions:** Sample counts in Bengaluru (`n=1,410`) are heavily skewed toward `East` (`690`), `North` (`290`), `West` (`208`), and `North-East` (`131`), while `South` (`36`), `North-West` (`26`), `South-East` (`15`), and `South-West` (`14`) carry higher estimation variance.
+* **Non-Causal Correlation:** Directional differences are exploratory model outputs, not proven causal market premiums or investment advice.
+* **Strict Eligibility:** Restricted to `Ready To Move` apartments in `Carpet Area` or `Super Area` / `Super built-up Area`. `Plot Area`, `Built-up Area`, and `Under Construction` properties fall back to Production XGBoost.
+
+---
+
+## 7. API Documentation
+
+| Endpoint | Method | Purpose |
+| :--- | :---: | :--- |
+| `/` | `GET` | Serves the interactive 3-tab valuation web interface. |
+| `/health` | `GET` | Readiness check returning `xgboost_ready`, `catboost_tier1_ready`, `catboost_tier2_ready`, and `wsgi_server`. |
+| `/locations` | `GET` | Returns the 197 frequent Bengaluru localities. |
+| `/predict` | `POST` | Single property valuation (XGBoost + optional CatBoost direction-aware estimate & model-specific SHAP/intervals). |
+| `/compare` | `POST` | Two-property comparison (supports independent facing directions, automatic Tier 2 alignment for mixed tiers, absolute & percentage differences). |
+| `/predict-directions` | `POST` | Runs genuine CatBoost inference across all 8 canonical directions for eligible Ready-to-Move apartments. |
+
+---
+
+## 7A. Quality Assurance & Production Readiness Summary (Phase 8B)
+* **Automated Test Coverage (`pytest-cov`):** **90%** overall (`15/15` passed; `src/transformers.py` 100%, `src/direction_experimental.py` 97%, `src/explainability.py` 95%, `predict.py` 84%, `src/uncertainty.py` 82%).
+* **ML Validation:** `104` diverse profiles × `8` directions (`832` predictions, `0` NaN/Inf/negative, `0` reproducibility mismatches) and all `197` locality routing checks passed.
+* **Security:** `pip-audit` confirmed **0 CVEs** in `requirements.txt`; XSS-safe `escapeHtml()` rendering, `64 KB` payload limit (`HTTP 413`), sliding-window rate limiting (`HTTP 429`), and security headers (`CSP`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`) verified.
+* **Performance (Waitress WSGI):** `1,100` sustained requests at concurrency 10 completed with `0` HTTP 500s, `0` failed requests, and stabilized RSS memory (`255.55 MB → 263.63 MB`).
+* **Real-Browser E2E (Playwright Chromium):** All 3 tabs verified across Desktop (`1440×900`), Tablet (`768×1024`), and Mobile (`390×844`) with `0` console errors and `0` horizontal overflow. *(Safari & Firefox cross-browser automation not tested locally.)*
+
+---
+
 ## 7. How to Run the Application
 
 ### Prerequisites
@@ -117,11 +163,18 @@ pip install -r requirements.txt
 
 ### Running the Web Service
 ```bash
+# Development / local Waitress startup (reads PORT env var, defaults to 9696)
 python predict.py
+
+# Production WSGI startup
+waitress-serve --host=0.0.0.0 --port=${PORT:-9696} predict:app
 ```
-Open your browser and navigate to:
-```
-http://localhost:9696
+Open your browser and navigate to `http://localhost:9696`.
+
+### Docker Deployment
+```bash
+docker build -t bengaluru-house-valuation:1.0.0 .
+docker run -p 9696:9696 -e PORT=9696 bengaluru-house-valuation:1.0.0
 ```
 
 ### Running the API Test Suite
@@ -148,13 +201,21 @@ python predict_test.py
 │   ├── __init__.py
 │   ├── transformers.py                # RareCategoryGrouper custom transformer
 │   ├── explainability.py              # TreeSHAP explainer engine & visualizer
-│   └── uncertainty.py                 # Out-of-fold calibrated uncertainty engine
+│   ├── uncertainty.py                 # Out-of-fold calibrated uncertainty engine
+│   └── direction_experimental.py      # Two-tier CatBoost 8-direction inference engine
+├── experiments/
+│   ├── direction_model_catboost/      # Tier 1 Neighbourhood-Aware CatBoost & report
+│   └── direction_fallback/            # Tier 2 City-Level CatBoost fallback & report
+├── qa_reports/                        # Phase 7, 8, and 8B QA & certification reports
 ├── templates/
-│   └── index.html                     # Web valuation interface
-├── model.bin                          # Production ML pipeline artifact (293 KB)
-├── predict.py                         # Flask backend application
-├── predict_test.py                    # Test suite for API endpoints
-├── requirements.txt                   # Project dependencies
+│   └── index.html                     # Web valuation interface (3 modes)
+├── model.bin                          # Production XGBoost pipeline artifact (293 KB)
+├── predict.py                         # Flask + Waitress backend application
+├── predict_test.py                    # Regression & ML integrity test suite
+├── Dockerfile                         # Production container definition
+├── .dockerignore                      # Excludes datasets & dev/QA artifacts from image
+├── requirements.txt                   # Pinned production dependencies (0 CVEs)
+├── CHANGELOG.md                       # Release history
 └── README.md                          # Project documentation
 ```
 
