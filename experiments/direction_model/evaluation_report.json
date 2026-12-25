@@ -1,0 +1,906 @@
+{
+  "cleaning_pipeline_counts": {
+    "raw_rows": 187531,
+    "after_exact_dedup": 68192,
+    "after_facing_filter": 41392,
+    "after_price_parse": 40113,
+    "after_area_parse": 40101,
+    "after_bhk_extract": 39956,
+    "after_outlier_filter": 39708,
+    "after_title_near_dedup": 38206,
+    "after_desc_near_dedup": 38206,
+    "final_cleaned_rows": 38206
+  },
+  "dataset_summary": {
+    "unique_cities": 81,
+    "top_10_cities": {
+      "gurgaon": 2312,
+      "new-delhi": 2086,
+      "faridabad": 2086,
+      "greater-noida": 1866,
+      "jaipur": 1785,
+      "kolkata": 1782,
+      "chennai": 1751,
+      "ahmedabad": 1684,
+      "hyderabad": 1481,
+      "bangalore": 1410
+    },
+    "area_type_counts": {
+      "Carpet Area": 27999,
+      "Super Area": 10207
+    },
+    "facing_counts_all_india": {
+      "North": 5164,
+      "North-East": 7959,
+      "East": 17501,
+      "South-East": 1173,
+      "South": 1577,
+      "South-West": 634,
+      "West": 3086,
+      "North-West": 1112
+    },
+    "facing_counts_bengaluru": {
+      "North": 290,
+      "North-East": 131,
+      "East": 690,
+      "South-East": 15,
+      "South": 36,
+      "South-West": 14,
+      "West": 208,
+      "North-West": 26
+    },
+    "balcony_missing_count": 2458,
+    "bath_missing_count": 17,
+    "price_lakhs_describe": {
+      "count": 38206.0,
+      "mean": 118.64,
+      "std": 168.01,
+      "min": 6.0,
+      "25%": 46.42,
+      "50%": 72.0,
+      "75%": 130.0,
+      "max": 6000.0
+    }
+  },
+  "split_info": {
+    "train_n": 30564,
+    "test_n": 7642,
+    "train_blr_n": 1128,
+    "test_blr_n": 282
+  },
+  "cv_5fold_all_india": {
+    "folds_model_a": [
+      {
+        "r2": 0.7334,
+        "mae": 34.24,
+        "rmse": 83.31,
+        "n": 6113
+      },
+      {
+        "r2": 0.6336,
+        "mae": 36.2,
+        "rmse": 118.16,
+        "n": 6113
+      },
+      {
+        "r2": 0.7136,
+        "mae": 33.41,
+        "rmse": 85.76,
+        "n": 6113
+      },
+      {
+        "r2": 0.6541,
+        "mae": 35.51,
+        "rmse": 98.56,
+        "n": 6113
+      },
+      {
+        "r2": 0.6488,
+        "mae": 35.52,
+        "rmse": 98.22,
+        "n": 6112
+      }
+    ],
+    "folds_model_b": [
+      {
+        "r2": 0.7351,
+        "mae": 34.19,
+        "rmse": 83.04,
+        "n": 6113
+      },
+      {
+        "r2": 0.6208,
+        "mae": 36.4,
+        "rmse": 120.21,
+        "n": 6113
+      },
+      {
+        "r2": 0.6997,
+        "mae": 33.44,
+        "rmse": 87.8,
+        "n": 6113
+      },
+      {
+        "r2": 0.676,
+        "mae": 34.74,
+        "rmse": 95.39,
+        "n": 6113
+      },
+      {
+        "r2": 0.6404,
+        "mae": 35.7,
+        "rmse": 99.39,
+        "n": 6112
+      }
+    ],
+    "mean_model_a": {
+      "r2": 0.6767,
+      "mae": 34.98,
+      "rmse": 96.8
+    },
+    "mean_model_b": {
+      "r2": 0.6744,
+      "mae": 34.89,
+      "rmse": 97.17
+    },
+    "oof_model_a": {
+      "r2": 0.6725,
+      "mae": 34.97,
+      "rmse": 97.59,
+      "n": 30564
+    },
+    "oof_model_b": {
+      "r2": 0.6696,
+      "mae": 34.89,
+      "rmse": 98.02,
+      "n": 30564
+    },
+    "paired_ttest_b_minus_a": {
+      "delta_r2_mean": -0.0023,
+      "r2_t_stat": -0.346,
+      "r2_p_value": 0.74676,
+      "delta_mae_mean": -0.082,
+      "mae_t_stat": -0.46,
+      "mae_p_value": 0.6693,
+      "delta_rmse_mean": 0.364,
+      "rmse_t_stat": 0.372,
+      "rmse_p_value": 0.72905
+    }
+  },
+  "held_out_test_all_india": {
+    "model_a": {
+      "r2": 0.7264,
+      "mae": 32.72,
+      "rmse": 82.41,
+      "n": 7642
+    },
+    "model_b": {
+      "r2": 0.7452,
+      "mae": 32.51,
+      "rmse": 79.53,
+      "n": 7642
+    }
+  },
+  "bengaluru_performance": {
+    "cv_5fold_mean_a": {
+      "r2": 0.6523,
+      "mae": 50.27,
+      "rmse": 90.76
+    },
+    "cv_5fold_mean_b": {
+      "r2": 0.6157,
+      "mae": 51.18,
+      "rmse": 94.65
+    },
+    "oof_model_a": {
+      "r2": 0.6438,
+      "mae": 50.22,
+      "rmse": 93.63,
+      "n": 1128
+    },
+    "oof_model_b": {
+      "r2": 0.6187,
+      "mae": 51.12,
+      "rmse": 96.87,
+      "n": 1128
+    },
+    "test_model_a": {
+      "r2": 0.6573,
+      "mae": 48.67,
+      "rmse": 82.98,
+      "n": 282
+    },
+    "test_model_b": {
+      "r2": 0.6743,
+      "mae": 48.06,
+      "rmse": 80.89,
+      "n": 282
+    },
+    "per_direction_out_of_sample": {
+      "North": {
+        "train_n": 232,
+        "test_n": 58,
+        "total_n": 290,
+        "model_a_out_of_sample": {
+          "r2": 0.7375,
+          "mae": 43.38,
+          "rmse": 62.36,
+          "n": 290
+        },
+        "model_b_out_of_sample": {
+          "r2": 0.7517,
+          "mae": 43.13,
+          "rmse": 60.64,
+          "n": 290
+        },
+        "sufficient_for_r2": true
+      },
+      "North-East": {
+        "train_n": 105,
+        "test_n": 26,
+        "total_n": 131,
+        "model_a_out_of_sample": {
+          "r2": 0.6771,
+          "mae": 52.02,
+          "rmse": 81.73,
+          "n": 131
+        },
+        "model_b_out_of_sample": {
+          "r2": 0.6663,
+          "mae": 52.39,
+          "rmse": 83.09,
+          "n": 131
+        },
+        "sufficient_for_r2": true
+      },
+      "East": {
+        "train_n": 552,
+        "test_n": 138,
+        "total_n": 690,
+        "model_a_out_of_sample": {
+          "r2": 0.6209,
+          "mae": 54.84,
+          "rmse": 110.53,
+          "n": 690
+        },
+        "model_b_out_of_sample": {
+          "r2": 0.593,
+          "mae": 55.82,
+          "rmse": 114.53,
+          "n": 690
+        },
+        "sufficient_for_r2": true
+      },
+      "South-East": {
+        "train_n": 12,
+        "test_n": 3,
+        "total_n": 15,
+        "model_a_out_of_sample": {
+          "r2": 0.5762,
+          "mae": 60.09,
+          "rmse": 82.8,
+          "n": 15
+        },
+        "model_b_out_of_sample": {
+          "r2": 0.6169,
+          "mae": 58.61,
+          "rmse": 78.72,
+          "n": 15
+        },
+        "sufficient_for_r2": true
+      },
+      "South": {
+        "train_n": 29,
+        "test_n": 7,
+        "total_n": 36,
+        "model_a_out_of_sample": {
+          "r2": 0.859,
+          "mae": 32.06,
+          "rmse": 41.71,
+          "n": 36
+        },
+        "model_b_out_of_sample": {
+          "r2": 0.8532,
+          "mae": 33.93,
+          "rmse": 42.56,
+          "n": 36
+        },
+        "sufficient_for_r2": true
+      },
+      "South-West": {
+        "train_n": 11,
+        "test_n": 3,
+        "total_n": 14,
+        "mae_a": 43.04,
+        "mae_b": 43.83,
+        "sufficient_for_r2": false,
+        "note": "Too few Bengaluru records (n < 15) for reliable per-direction R2."
+      },
+      "West": {
+        "train_n": 166,
+        "test_n": 42,
+        "total_n": 208,
+        "model_a_out_of_sample": {
+          "r2": 0.6482,
+          "mae": 42.5,
+          "rmse": 68.39,
+          "n": 208
+        },
+        "model_b_out_of_sample": {
+          "r2": 0.6392,
+          "mae": 43.33,
+          "rmse": 69.25,
+          "n": 208
+        },
+        "sufficient_for_r2": true
+      },
+      "North-West": {
+        "train_n": 21,
+        "test_n": 5,
+        "total_n": 26,
+        "model_a_out_of_sample": {
+          "r2": 0.4993,
+          "mae": 63.17,
+          "rmse": 87.81,
+          "n": 26
+        },
+        "model_b_out_of_sample": {
+          "r2": 0.529,
+          "mae": 61.53,
+          "rmse": 85.16,
+          "n": 26
+        },
+        "sufficient_for_r2": true
+      }
+    }
+  },
+  "per_direction_test_all_india": {
+    "North": {
+      "model_a": {
+        "r2": 0.8378,
+        "mae": 32.37,
+        "rmse": 65.2,
+        "n": 1032
+      },
+      "model_b": {
+        "r2": 0.8581,
+        "mae": 31.88,
+        "rmse": 60.99,
+        "n": 1032
+      }
+    },
+    "North-East": {
+      "model_a": {
+        "r2": 0.7461,
+        "mae": 39.3,
+        "rmse": 109.09,
+        "n": 1593
+      },
+      "model_b": {
+        "r2": 0.7098,
+        "mae": 39.69,
+        "rmse": 116.63,
+        "n": 1593
+      }
+    },
+    "East": {
+      "model_a": {
+        "r2": 0.5916,
+        "mae": 30.8,
+        "rmse": 83.01,
+        "n": 3505
+      },
+      "model_b": {
+        "r2": 0.6942,
+        "mae": 30.22,
+        "rmse": 71.83,
+        "n": 3505
+      }
+    },
+    "South-East": {
+      "model_a": {
+        "r2": 0.8468,
+        "mae": 33.61,
+        "rmse": 67.73,
+        "n": 234
+      },
+      "model_b": {
+        "r2": 0.8218,
+        "mae": 32.87,
+        "rmse": 73.04,
+        "n": 234
+      }
+    },
+    "South": {
+      "model_a": {
+        "r2": 0.8817,
+        "mae": 29.17,
+        "rmse": 48.26,
+        "n": 316
+      },
+      "model_b": {
+        "r2": 0.8668,
+        "mae": 30.17,
+        "rmse": 51.21,
+        "n": 316
+      }
+    },
+    "South-West": {
+      "model_a": {
+        "r2": 0.7638,
+        "mae": 33.49,
+        "rmse": 55.78,
+        "n": 126
+      },
+      "model_b": {
+        "r2": 0.7318,
+        "mae": 35.38,
+        "rmse": 59.43,
+        "n": 126
+      }
+    },
+    "West": {
+      "model_a": {
+        "r2": 0.8569,
+        "mae": 28.08,
+        "rmse": 48.81,
+        "n": 618
+      },
+      "model_b": {
+        "r2": 0.8584,
+        "mae": 27.89,
+        "rmse": 48.55,
+        "n": 618
+      }
+    },
+    "North-West": {
+      "model_a": {
+        "r2": 0.7366,
+        "mae": 33.97,
+        "rmse": 57.71,
+        "n": 218
+      },
+      "model_b": {
+        "r2": 0.7248,
+        "mae": 34.3,
+        "rmse": 58.98,
+        "n": 218
+      }
+    }
+  },
+  "per_direction_oof_all_india": {
+    "North": {
+      "model_a": {
+        "r2": 0.6557,
+        "mae": 36.44,
+        "rmse": 103.25,
+        "n": 4132
+      },
+      "model_b": {
+        "r2": 0.5947,
+        "mae": 37.21,
+        "rmse": 112.02,
+        "n": 4132
+      }
+    },
+    "North-East": {
+      "model_a": {
+        "r2": 0.6449,
+        "mae": 42.37,
+        "rmse": 127.43,
+        "n": 6366
+      },
+      "model_b": {
+        "r2": 0.6564,
+        "mae": 41.93,
+        "rmse": 125.34,
+        "n": 6366
+      }
+    },
+    "East": {
+      "model_a": {
+        "r2": 0.6946,
+        "mae": 31.5,
+        "rmse": 84.61,
+        "n": 13996
+      },
+      "model_b": {
+        "r2": 0.7134,
+        "mae": 31.28,
+        "rmse": 81.98,
+        "n": 13996
+      }
+    },
+    "South-East": {
+      "model_a": {
+        "r2": 0.4347,
+        "mae": 42.08,
+        "rmse": 144.72,
+        "n": 939
+      },
+      "model_b": {
+        "r2": 0.3273,
+        "mae": 42.38,
+        "rmse": 157.87,
+        "n": 939
+      }
+    },
+    "South": {
+      "model_a": {
+        "r2": 0.7958,
+        "mae": 30.87,
+        "rmse": 59.83,
+        "n": 1261
+      },
+      "model_b": {
+        "r2": 0.7952,
+        "mae": 30.95,
+        "rmse": 59.91,
+        "n": 1261
+      }
+    },
+    "South-West": {
+      "model_a": {
+        "r2": 0.7368,
+        "mae": 37.16,
+        "rmse": 88.94,
+        "n": 508
+      },
+      "model_b": {
+        "r2": 0.7411,
+        "mae": 36.7,
+        "rmse": 88.21,
+        "n": 508
+      }
+    },
+    "West": {
+      "model_a": {
+        "r2": 0.7584,
+        "mae": 31.05,
+        "rmse": 66.15,
+        "n": 2468
+      },
+      "model_b": {
+        "r2": 0.7442,
+        "mae": 31.04,
+        "rmse": 68.05,
+        "n": 2468
+      }
+    },
+    "North-West": {
+      "model_a": {
+        "r2": 0.7849,
+        "mae": 37.89,
+        "rmse": 70.67,
+        "n": 894
+      },
+      "model_b": {
+        "r2": 0.7874,
+        "mae": 37.93,
+        "rmse": 70.26,
+        "n": 894
+      }
+    }
+  },
+  "uncertainty_90pct_oof": {
+    "q90_margin_lakhs_model_a": 73.49,
+    "q90_margin_lakhs_model_b": 73.71,
+    "test_coverage_model_a": 0.9077,
+    "test_coverage_model_b": 0.9079,
+    "bengaluru_test_coverage_model_a": 0.8191,
+    "bengaluru_test_coverage_model_b": 0.8156
+  },
+  "shap_analysis": {
+    "global_mean_abs_shap_all_test": {
+      "City": 36.087,
+      "Total SqFt": 51.65,
+      "Bathrooms": 15.059,
+      "BHK": 2.97,
+      "Area Type": 6.726,
+      "Balconies": 1.864,
+      "Facing Direction": 1.158
+    },
+    "global_mean_abs_shap_blr_test": {
+      "City": 25.678,
+      "Total SqFt": 58.422,
+      "Bathrooms": 16.58,
+      "BHK": 2.392,
+      "Area Type": 9.168,
+      "Balconies": 1.312,
+      "Facing Direction": 0.991
+    },
+    "net_facing_shap_by_direction_test_all": {
+      "North": {
+        "n": 1032,
+        "mean_shap_lakhs": 1.173,
+        "std_shap_lakhs": 5.459
+      },
+      "North-East": {
+        "n": 1593,
+        "mean_shap_lakhs": -1.311,
+        "std_shap_lakhs": 8.723
+      },
+      "East": {
+        "n": 3505,
+        "mean_shap_lakhs": -0.324,
+        "std_shap_lakhs": 8.198
+      },
+      "South-East": {
+        "n": 234,
+        "mean_shap_lakhs": -1.228,
+        "std_shap_lakhs": 8.836
+      },
+      "South": {
+        "n": 316,
+        "mean_shap_lakhs": 1.052,
+        "std_shap_lakhs": 6.727
+      },
+      "South-West": {
+        "n": 126,
+        "mean_shap_lakhs": 2.061,
+        "std_shap_lakhs": 6.562
+      },
+      "West": {
+        "n": 618,
+        "mean_shap_lakhs": 0.089,
+        "std_shap_lakhs": 1.93
+      },
+      "North-West": {
+        "n": 218,
+        "mean_shap_lakhs": -0.235,
+        "std_shap_lakhs": 1.274
+      }
+    },
+    "net_facing_shap_by_direction_test_blr": {
+      "North": {
+        "n": 58,
+        "mean_shap_lakhs": 0.32
+      },
+      "North-East": {
+        "n": 26,
+        "mean_shap_lakhs": -3.024
+      },
+      "East": {
+        "n": 138,
+        "mean_shap_lakhs": -0.074
+      },
+      "South-East": {
+        "n": 3,
+        "mean_shap_lakhs": -0.414
+      },
+      "South": {
+        "n": 7,
+        "mean_shap_lakhs": 0.98
+      },
+      "South-West": {
+        "n": 3,
+        "mean_shap_lakhs": 1.196
+      },
+      "West": {
+        "n": 42,
+        "mean_shap_lakhs": -1.035
+      },
+      "North-West": {
+        "n": 5,
+        "mean_shap_lakhs": 1.136
+      }
+    },
+    "local_bengaluru_examples": {
+      "East": {
+        "predicted_lakhs": 124.42,
+        "base_value_lakhs": 119.25,
+        "contributions": {
+          "City": 20.25,
+          "Total SqFt": -4.54,
+          "Bathrooms": 7.85,
+          "BHK": 1.59,
+          "Area Type": -19.06,
+          "Balconies": -0.73,
+          "Facing Direction": -0.19
+        }
+      },
+      "North": {
+        "predicted_lakhs": 124.42,
+        "base_value_lakhs": 119.25,
+        "contributions": {
+          "City": 19.19,
+          "Total SqFt": -4.44,
+          "Bathrooms": 8.18,
+          "BHK": 1.63,
+          "Area Type": -19.1,
+          "Balconies": -0.76,
+          "Facing Direction": 0.46
+        }
+      },
+      "South-West": {
+        "predicted_lakhs": 124.42,
+        "base_value_lakhs": 119.25,
+        "contributions": {
+          "City": 17.97,
+          "Total SqFt": -4.08,
+          "Bathrooms": 8.18,
+          "BHK": 1.63,
+          "Area Type": -18.98,
+          "Balconies": -0.73,
+          "Facing Direction": 1.18
+        }
+      }
+    }
+  },
+  "counterfactual_8dir_predictions": {
+    "bengaluru_3bhk_1500_super": {
+      "baseline_model_a_pred_lakhs": 131.54,
+      "model_b_predictions_lakhs": {
+        "North": 124.42,
+        "North-East": 124.42,
+        "East": 124.42,
+        "South-East": 124.42,
+        "South": 124.42,
+        "South-West": 124.42,
+        "West": 124.42,
+        "North-West": 128.59
+      },
+      "max_direction": "North-West",
+      "min_direction": "North",
+      "spread_lakhs": 4.17
+    },
+    "bengaluru_2bhk_1000_carpet": {
+      "baseline_model_a_pred_lakhs": 80.56,
+      "model_b_predictions_lakhs": {
+        "North": 80.76,
+        "North-East": 80.76,
+        "East": 80.76,
+        "South-East": 80.76,
+        "South": 80.76,
+        "South-West": 80.76,
+        "West": 80.76,
+        "North-West": 84.94
+      },
+      "max_direction": "North-West",
+      "min_direction": "North",
+      "spread_lakhs": 4.18
+    },
+    "mumbai_2bhk_850_carpet": {
+      "baseline_model_a_pred_lakhs": 293.83,
+      "model_b_predictions_lakhs": {
+        "North": 291.87,
+        "North-East": 291.87,
+        "East": 291.87,
+        "South-East": 291.87,
+        "South": 298.55,
+        "South-West": 397.68,
+        "West": 301.08,
+        "North-West": 291.87
+      },
+      "max_direction": "South-West",
+      "min_direction": "North",
+      "spread_lakhs": 105.81
+    },
+    "gurgaon_3bhk_1800_super": {
+      "baseline_model_a_pred_lakhs": 190.26,
+      "model_b_predictions_lakhs": {
+        "North": 189.75,
+        "North-East": 186.31,
+        "East": 186.31,
+        "South-East": 186.31,
+        "South": 186.31,
+        "South-West": 186.31,
+        "West": 186.31,
+        "North-West": 186.31
+      },
+      "max_direction": "North",
+      "min_direction": "North-East",
+      "spread_lakhs": 3.44
+    }
+  },
+  "fold_stability_analysis": {
+    "bengaluru_3bhk_1500_super": {
+      "per_direction_mean_pred": {
+        "North": 131.37,
+        "North-East": 131.37,
+        "East": 131.22,
+        "South-East": 131.37,
+        "South": 131.37,
+        "South-West": 131.37,
+        "West": 131.37,
+        "North-West": 136.15
+      },
+      "per_direction_centered_effect_mean_std": {
+        "North": {
+          "mean_diff_from_8dir_avg": -0.58,
+          "std_across_folds": 0.75
+        },
+        "North-East": {
+          "mean_diff_from_8dir_avg": -0.58,
+          "std_across_folds": 0.75
+        },
+        "East": {
+          "mean_diff_from_8dir_avg": -0.73,
+          "std_across_folds": 0.65
+        },
+        "South-East": {
+          "mean_diff_from_8dir_avg": -0.58,
+          "std_across_folds": 0.75
+        },
+        "South": {
+          "mean_diff_from_8dir_avg": -0.58,
+          "std_across_folds": 0.75
+        },
+        "South-West": {
+          "mean_diff_from_8dir_avg": -0.58,
+          "std_across_folds": 0.75
+        },
+        "West": {
+          "mean_diff_from_8dir_avg": -0.58,
+          "std_across_folds": 0.75
+        },
+        "North-West": {
+          "mean_diff_from_8dir_avg": 4.2,
+          "std_across_folds": 5.08
+        }
+      },
+      "fold_spreads_lakhs": [
+        1.11,
+        8.41,
+        1.08,
+        0.74,
+        13.32
+      ],
+      "mean_pairwise_rank_spearman": 0.657
+    },
+    "gurgaon_3bhk_1800_super": {
+      "per_direction_mean_pred": {
+        "North": 187.76,
+        "North-East": 185.04,
+        "East": 183.96,
+        "South-East": 184.11,
+        "South": 184.11,
+        "South-West": 190.06,
+        "West": 184.97,
+        "North-West": 186.18
+      },
+      "per_direction_centered_effect_mean_std": {
+        "North": {
+          "mean_diff_from_8dir_avg": 1.99,
+          "std_across_folds": 4.85
+        },
+        "North-East": {
+          "mean_diff_from_8dir_avg": -0.73,
+          "std_across_folds": 1.61
+        },
+        "East": {
+          "mean_diff_from_8dir_avg": -1.81,
+          "std_across_folds": 1.31
+        },
+        "South-East": {
+          "mean_diff_from_8dir_avg": -1.67,
+          "std_across_folds": 1.09
+        },
+        "South": {
+          "mean_diff_from_8dir_avg": -1.67,
+          "std_across_folds": 1.09
+        },
+        "South-West": {
+          "mean_diff_from_8dir_avg": 4.28,
+          "std_across_folds": 8.13
+        },
+        "West": {
+          "mean_diff_from_8dir_avg": -0.8,
+          "std_across_folds": 2.64
+        },
+        "North-West": {
+          "mean_diff_from_8dir_avg": 0.41,
+          "std_across_folds": 3.94
+        }
+      },
+      "fold_spreads_lakhs": [
+        11.71,
+        4.46,
+        1.97,
+        13.96,
+        18.91
+      ],
+      "mean_pairwise_rank_spearman": 0.102
+    }
+  }
+}

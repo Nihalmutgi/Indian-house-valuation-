@@ -84,6 +84,19 @@ where $E[f(X)] = \mathbf{₹111.71\text{ Lakhs}}$ represents the citywide baseli
 6. **Balconies:** ₹1.58 Lakhs
 7. **Availability Status:** ₹1.18 Lakhs
 
+### Relative Valuation Influence Methodology (Frontend Presentation)
+To provide an intuitive, non-technical breakdown alongside the ML-predicted price and estimated price range, the web interface presents **Key Valuation Factors** as **Relative Influence (%)**:
+1. **Grouped TreeSHAP Attribution:** One-hot encoded feature attributions are summed by domain attribute (`Location`, `Total Area`, `Area Type`, `Bathrooms`, `Bedrooms`, `Balconies`, `Availability` for XGBoost; `Location`, `Total Area`, `Area Type`, `Bathrooms`, `Bedrooms`, `Balconies`, `Facing Direction` for CatBoost).
+2. **Absolute Magnitude Normalization:** For each feature $i$, relative influence is computed from the absolute grouped TreeSHAP value $|\phi_i|$ normalized by the total attribution magnitude $\sum_j |\phi_j|$:
+   $$\text{Relative Influence}_i (\%) = 100 \times \frac{|\phi_i|}{\sum_j |\phi_j|}$$
+3. **Exact 100% Rounding:** Percentages are rounded to 1 decimal place using the largest-remainder (Hamilton) method so displayed values sum to exactly **100.0%**.
+4. **Zero-Total Edge Case:** If $\sum_j |\phi_j| = 0$, the system displays `N/A` rather than inventing percentages.
+
+#### Scientific Limitations of Relative Valuation Influence
+* **Not a Percentage of Property Cost:** Influence percentages measure each feature's share of total *model attribution*, not a percentage of the property's actual market price or construction cost.
+* **Magnitude Only (No Directionality):** Using $|\phi_i|$ deliberately omits whether a feature pushed the prediction above or below the model's expected baseline $E[f(X)]$, avoiding misinterpretation of SHAP baselines as citywide market averages.
+* **Non-Causal Attribution:** TreeSHAP reflects how the trained XGBoost or CatBoost model relies on correlated features in historical data and does not establish real-world market causality.
+
 > **Academic Note on Causality:** SHAP values represent mathematical feature attribution within the trained ML model, not causal real-world market impact.
 
 ---
@@ -174,8 +187,10 @@ Open your browser and navigate to `http://localhost:9696`.
 ### Docker Deployment
 ```bash
 docker build -t bengaluru-house-valuation:1.0.0 .
-docker run -p 9696:9696 -e PORT=9696 bengaluru-house-valuation:1.0.0
+docker run -p 9696:9696 -e PORT=9696 -e CORS_ORIGINS=https://your-domain.example bengaluru-house-valuation:1.0.0
 ```
+
+> **Public Deployment Requirements:** Configure `CORS_ORIGINS` to your production domain(s) (defaults to localhost/127.0.0.1), place Waitress behind a TLS-terminating reverse proxy with shared rate limiting, and run `pip-audit` + `bandit` in CI. Legacy `train.py` is execution-blocked to protect `model.bin`.
 
 ### Running the API Test Suite
 In a separate terminal:

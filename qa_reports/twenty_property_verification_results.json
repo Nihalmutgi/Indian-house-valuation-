@@ -1,0 +1,46 @@
+{
+  "properties_verified": 20,
+  "catboost_facing_verified": 9,
+  "zero_total_shap_handled": true,
+  "compare_endpoint_ok": true,
+  "predict_directions_endpoint_ok": true,
+  "frontend_checks_ok": true,
+  "hashes_verified": true,
+  "sample_results": [
+    {
+      "index": 1,
+      "location": "Whitefield",
+      "xgb_prediction_lakhs": 82.87,
+      "xgb_influence_sum": 100.0,
+      "catboost_influence_sum": null
+    },
+    {
+      "index": 2,
+      "location": "Indiranagar",
+      "xgb_prediction_lakhs": 396.58,
+      "xgb_influence_sum": 100.0,
+      "catboost_influence_sum": null
+    },
+    {
+      "index": 3,
+      "location": "Electronic City",
+      "xgb_prediction_lakhs": 49.87,
+      "xgb_influence_sum": 100.0,
+      "catboost_influence_sum": 100.0
+    },
+    {
+      "index": 4,
+      "location": "Sarjapur Road",
+      "xgb_prediction_lakhs": 102.09,
+      "xgb_influence_sum": 100.0,
+      "catboost_influence_sum": null
+    },
+    {
+      "index": 5,
+      "location": "Hebbal",
+      "xgb_prediction_lakhs": 133.38,
+      "xgb_influence_sum": 100.0,
+      "catboost_influence_sum": 100.0
+    }
+  ]
+}

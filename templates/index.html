@@ -236,51 +236,27 @@
             margin-bottom: 25px;
             height: 100%;
         }
-        .driver-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 8px 0;
+        .breakdown-table th {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #64748b;
+            font-weight: 600;
+            border-bottom: 1px solid #cbd5e1;
+            padding: 8px 4px;
+        }
+        .breakdown-table td {
+            font-size: 0.9rem;
+            color: #1e293b;
+            padding: 9px 4px;
             border-bottom: 1px solid #f1f5f9;
         }
-        .driver-row:last-child {
-            border-bottom: none;
-        }
-        .driver-name {
-            font-weight: 500;
-            font-size: 0.88rem;
-            flex: 2;
-        }
-        .driver-bar-container {
-            flex: 3;
-            margin: 0 12px;
-            height: 8px;
-            background: #e2e8f0;
-            border-radius: 4px;
-            overflow: hidden;
-            position: relative;
-        }
-        .driver-bar {
-            height: 100%;
-            border-radius: 4px;
-        }
-        .driver-bar.positive {
-            background: #10b981;
-        }
-        .driver-bar.negative {
-            background: #ef4444;
-        }
-        .driver-impact {
+        .breakdown-table tr.breakdown-total td {
             font-weight: 700;
-            font-size: 0.88rem;
-            width: 85px;
-            text-align: right;
-        }
-        .driver-impact.positive {
-            color: #059669;
-        }
-        .driver-impact.negative {
-            color: #dc2626;
+            color: #0f172a;
+            border-top: 2px solid #cbd5e1;
+            border-bottom: none;
+            padding-top: 11px;
         }
         .metadata-box {
             font-size: 0.85rem;
@@ -340,7 +316,7 @@
         <!-- Header -->
         <div class="header-section">
             <h2 class="mb-2 fw-bold">Bengaluru Residential Property Valuation Engine</h2>
-            <p class="mb-0 opacity-75">Intelligent property appraisal & side-by-side comparison powered by Machine Learning, Out-of-Fold Uncertainty Calibration, and TreeSHAP Explainability</p>
+            <p class="mb-0 opacity-75">Residential property appraisal, side-by-side comparison, and direction-aware analysis for Bengaluru</p>
         </div>
 
         <!-- Navigation Tabs -->
@@ -455,12 +431,11 @@
                     <strong>Locality Notice:</strong> <span id="rareLocationText"></span>
                 </div>
 
-                <!-- Point Prediction & Empirical Range -->
+                <!-- Point Prediction & Estimated Price Range -->
                 <div class="valuation-badge">
-                    <div class="text-uppercase tracking-wide text-muted small fw-bold mb-1" id="singlePrimaryTitle">Estimated Property Valuation (Production XGBoost Model)</div>
+                    <div class="text-uppercase tracking-wide text-muted small fw-bold mb-1" id="singlePrimaryTitle">Estimated Property Price</div>
                     <div class="point-price" id="predictedPrice">₹0.00 Lakhs</div>
-                    <div class="range-price" id="predictionRange">Empirical Prediction Interval: ₹0.00 L – ₹0.00 L</div>
-                    <div class="text-muted small mt-1" id="intervalWidthText">Range Width: ±₹69.00 Lakhs</div>
+                    <div class="range-price" id="predictionRange">Estimated Price Range: ₹0.00 L – ₹0.00 L</div>
                 </div>
 
                 <!-- Separate Experimental CatBoost Direction-Aware Estimate -->
@@ -472,37 +447,21 @@
                     <div id="singleExpBody"></div>
                 </div>
 
-                <!-- SHAP Explainability Breakdown -->
+                <!-- Property Valuation Breakdown -->
                 <div class="shap-card">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h5 class="mb-0 fw-bold">Why the Model Predicted This Value</h5>
-                        <span class="badge bg-light text-dark border" id="baseValueBadge">City Baseline: ₹111.71L</span>
-                    </div>
-                    <p class="text-muted small mb-3">
-                        Shapley Additive exPlanations (TreeSHAP) allocate marginal contributions to each feature relative to the citywide baseline expected price.
-                    </p>
+                    <h5 class="mb-3 fw-bold">Property Valuation Breakdown</h5>
 
-                    <!-- Contributing Factors List -->
+                    <!-- Allocated Value Table -->
                     <div id="shapDriversList"></div>
 
                     <div class="alert alert-light border mt-3 mb-0 small text-muted">
-                        <strong>Interpretation Note:</strong> SHAP values explain how the machine learning model arrived at this valuation. They represent statistical model feature attributions and do not establish causal relationships in the real housing market.
+                        These amounts represent influence-weighted allocations of the machine learning estimated property value. They are not independently assessed land, construction or amenity costs.
                     </div>
                 </div>
 
-                <!-- Model & Rigor Metadata -->
+                <!-- Disclaimer -->
                 <div class="metadata-box">
-                    <div class="row">
-                        <div class="col-md-6">
-                            <strong>Active ML Model:</strong> <span id="metaModel">XGBoost Regressor (100 estimators, max_depth=6)</span><br>
-                            <strong>Out-of-Sample Performance:</strong> <span id="singleMetaPerf">Test R² = 0.6465 | MAE = ₹34.93 Lakhs</span>
-                        </div>
-                        <div class="col-md-6 text-md-end">
-                            <strong>Uncertainty Calibration:</strong> <span id="singleMetaCalib">Out-of-fold 5-fold CV (9,620 samples)</span><br>
-                            <strong>Evaluation Coverage:</strong> <span id="singleMetaCov">89.23% verified on 2,405 test properties</span>
-                        </div>
-                    </div>
-                    <div class="disclaimer-text border-top pt-2 mt-2" id="disclaimerText"></div>
+                    <div class="disclaimer-text mt-0" id="disclaimerText"></div>
                 </div>
             </div>
         </div>
@@ -723,13 +682,12 @@
                             </div>
                             <div class="valuation-badge py-3 mb-3">
                                 <div class="point-price fs-2 text-primary" id="compPriceA">₹0.00L</div>
-                                <div class="range-price small" id="compRangeA">Interval: ₹0.00L – ₹0.00L</div>
-                                <div class="text-muted small" id="compWidthA">Width: ±₹69.00L</div>
+                                <div class="range-price small" id="compRangeA">Estimated Price Range: ₹0.00L – ₹0.00L</div>
                             </div>
                             <div id="compRareAlertA" class="alert alert-warning d-none py-2 small" role="alert">
                                 <strong>Notice:</strong> <span id="compRareTextA"></span>
                             </div>
-                            <h6 class="fw-bold small text-muted text-uppercase mb-2">Top Contributing Drivers (SHAP)</h6>
+                            <h6 class="fw-bold small text-muted text-uppercase mb-2">Property Valuation Breakdown</h6>
                             <div id="compShapDriversA"></div>
                         </div>
                     </div>
@@ -743,31 +701,20 @@
                             </div>
                             <div class="valuation-badge py-3 mb-3">
                                 <div class="point-price fs-2" style="color: #0d9488;" id="compPriceB">₹0.00L</div>
-                                <div class="range-price small" id="compRangeB">Interval: ₹0.00L – ₹0.00L</div>
-                                <div class="text-muted small" id="compWidthB">Width: ±₹69.00L</div>
+                                <div class="range-price small" id="compRangeB">Estimated Price Range: ₹0.00L – ₹0.00L</div>
                             </div>
                             <div id="compRareAlertB" class="alert alert-warning d-none py-2 small" role="alert">
                                 <strong>Notice:</strong> <span id="compRareTextB"></span>
                             </div>
-                            <h6 class="fw-bold small text-muted text-uppercase mb-2">Top Contributing Drivers (SHAP)</h6>
+                            <h6 class="fw-bold small text-muted text-uppercase mb-2">Property Valuation Breakdown</h6>
                             <div id="compShapDriversB"></div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Model & Rigor Metadata -->
+                <!-- Disclaimer -->
                 <div class="metadata-box">
-                    <div class="row">
-                        <div class="col-md-6">
-                            <strong>Active ML Model:</strong> <span id="compareMetaModel">XGBoost Regressor (100 estimators, max_depth=6)</span><br>
-                            <strong>Out-of-Sample Performance:</strong> <span id="compareMetaPerf">Test R² = 0.6465 | MAE = ₹34.93 Lakhs</span>
-                        </div>
-                        <div class="col-md-6 text-md-end">
-                            <strong>Uncertainty Calibration:</strong> <span id="compareMetaCalib">Out-of-fold 5-fold CV (9,620 samples)</span><br>
-                            <strong>Evaluation Coverage:</strong> <span id="compareMetaCov">89.23% verified on 2,405 test properties</span>
-                        </div>
-                    </div>
-                    <div class="disclaimer-text border-top pt-2 mt-2" id="compareDisclaimerText"></div>
+                    <div class="disclaimer-text mt-0" id="compareDisclaimerText"></div>
                 </div>
             </div>
         </div>
@@ -777,13 +724,12 @@
             <div class="form-section">
                 <div class="exp-banner mb-4">
                     <div class="d-flex flex-wrap justify-content-between align-items-center mb-1 gap-2">
-                        <strong>Experimental CatBoost 8-Direction Module (Ready-to-Move Apartments Only)</strong>
-                        <span class="badge bg-warning text-dark">Experimental • Separate from Production XGBoost</span>
+                        <strong>Experimental 8-Direction Comparison (Ready-to-Move Apartments Only)</strong>
+                        <span class="badge bg-warning text-dark">Experimental</span>
                     </div>
                     <p class="mb-0 small">
-                        This module runs genuine CatBoost inference across all 8 facing directions for verified Bengaluru apartment localities.
-                        In 5-fold grouped cross-validation, adding facing direction did <strong>not</strong> produce a statistically significant accuracy gain
-                        (ΔR² = +0.0166, p = 0.198; ΔMAE = -0.004L, p = 0.988). Treat directional differences as exploratory numerical observations, not causal premiums or investment advice.
+                        This experimental tool estimates property values across all 8 facing directions for Ready-to-Move Bengaluru apartments.
+                        Historical data shows limited statistical difference across facing directions, so treat these differences as exploratory estimates rather than guaranteed market premiums.
                     </p>
                 </div>
 
@@ -937,16 +883,7 @@
                 </div>
 
                 <div class="metadata-box">
-                    <div class="row">
-                        <div class="col-md-6">
-                            <strong>Experimental Model:</strong> <span id="dirMetaAlgo">CatBoost Regressor (600 trees, depth 6)</span><br>
-                            <strong>Area Type Mapping:</strong> <span id="dirAreaNote"></span>
-                        </div>
-                        <div class="col-md-6 text-md-end">
-                            <strong>Production Model:</strong> <span>Original XGBoost (model.bin) preserved unchanged</span><br>
-                            <strong>Dataset Scope:</strong> <span>38,206 All-India records (1,410 Bengaluru)</span>
-                        </div>
-                    </div>
+                    <div class="small text-muted" id="dirAreaNote"></div>
                 </div>
             </div>
         </div>
@@ -991,31 +928,107 @@ document.querySelectorAll('.mode-tab-btn').forEach(btn => {
     });
 });
 
-// Helper function to render SHAP driver rows
-function renderShapList(container, drivers) {
+// Helper function to render clean Property Valuation Breakdown table (allocated monetary values)
+function renderValuationBreakdown(container, shapObj, predictedPriceLakhs) {
     container.innerHTML = '';
-    if (!drivers || drivers.length === 0) return;
-    const maxImpact = Math.max(...drivers.map(d => Math.abs(d.shap_value)), 1.0);
-    const sorted = [...drivers].sort((a, b) => b.shap_value - a.shap_value);
+    if (!shapObj) return;
 
-    sorted.forEach(driver => {
-        const isPos = driver.shap_value >= 0;
-        const absVal = Math.abs(driver.shap_value);
-        const barWidth = Math.min(100, (absVal / maxImpact) * 100);
+    const factors = (shapObj.relative_influence_factors && shapObj.relative_influence_factors.length > 0)
+        ? shapObj.relative_influence_factors
+        : (shapObj.feature_contributions || []);
+    if (factors.length === 0) return;
 
-        const row = document.createElement('div');
-        row.className = 'driver-row';
-        row.innerHTML = `
-            <div class="driver-name">${escapeHtml(driver.feature)}</div>
-            <div class="driver-bar-container">
-                <div class="driver-bar ${isPos ? 'positive' : 'negative'}" style="width: ${barWidth}%"></div>
+    const zeroTotal = Boolean(shapObj.zero_total_shap)
+        || factors.every(f => f.relative_influence_pct === null || f.relative_influence_pct === undefined)
+        || typeof predictedPriceLakhs !== 'number'
+        || !Number.isFinite(predictedPriceLakhs);
+
+    if (zeroTotal) {
+        const rowsHtml = factors.map(factor => `
+            <tr>
+                <td>${escapeHtml(factor.feature)}</td>
+                <td class="text-end text-muted">N/A</td>
+            </tr>
+        `).join('');
+
+        container.innerHTML = `
+            <div class="alert alert-secondary small py-2 mb-2">
+                Allocated values are unavailable because total feature attribution magnitude is zero for this valuation.
             </div>
-            <div class="driver-impact ${isPos ? 'positive' : 'negative'}">
-                ${isPos ? '+' : '-'}₹${absVal.toFixed(2)}L
+            <div class="table-responsive">
+                <table class="table table-sm breakdown-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Property Feature</th>
+                            <th class="text-end">Allocated Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${rowsHtml}
+                    </tbody>
+                </table>
             </div>
         `;
-        container.appendChild(row);
+        return;
+    }
+
+    // Reconcile rounding differences deterministically in ₹0.01 Lakh units (largest-remainder method)
+    const totalUnits = Math.round(predictedPriceLakhs * 100);
+    const items = factors.map((factor, idx) => {
+        const pct = Number(factor.relative_influence_pct || 0);
+        const exactUnits = (pct / 100) * totalUnits;
+        const floored = Math.floor(exactUnits);
+        return {
+            feature: factor.feature,
+            idx,
+            exactUnits,
+            units: floored,
+            remainder: exactUnits - floored
+        };
     });
+
+    const flooredSum = items.reduce((acc, item) => acc + item.units, 0);
+    const deficit = totalUnits - flooredSum;
+    if (deficit > 0) {
+        const ranked = [...items].sort((a, b) =>
+            (b.remainder - a.remainder) || (b.exactUnits - a.exactUnits) || (a.idx - b.idx)
+        );
+        for (let k = 0; k < deficit; k++) {
+            ranked[k % ranked.length].units += 1;
+        }
+    }
+
+    const rowsHtml = items.map(item => {
+        const allocatedLakhs = item.units / 100;
+        return `
+            <tr>
+                <td>${escapeHtml(item.feature)}</td>
+                <td class="text-end fw-semibold">₹${allocatedLakhs.toFixed(2)} L</td>
+            </tr>
+        `;
+    }).join('');
+
+    const totalAllocatedLakhs = totalUnits / 100;
+
+    container.innerHTML = `
+        <div class="table-responsive">
+            <table class="table table-sm breakdown-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Property Feature</th>
+                        <th class="text-end">Allocated Value</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${rowsHtml}
+                    <tr class="breakdown-total">
+                        <td>Total Allocated Value</td>
+                        <td class="text-end">₹${totalAllocatedLakhs.toFixed(2)} L</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    `;
 }
 
 // --- Single Property Valuation Form Handler ---
@@ -1052,7 +1065,7 @@ document.getElementById('valuationForm').addEventListener('submit', async functi
         return;
     }
 
-    btnText.textContent = "Computing Valuation & SHAP Analysis...";
+    btnText.textContent = "Calculating Property Value...";
     btnSpinner.classList.remove('d-none');
     submitBtn.disabled = true;
 
@@ -1077,41 +1090,33 @@ document.getElementById('valuationForm').addEventListener('submit', async functi
 
         if (exp && exp.requested && exp.eligible) {
             // PRIMARY VALUATION = CATBOOST DIRECTION-AWARE MODEL
-            document.getElementById('singlePrimaryTitle').textContent = `Estimated Property Valuation (${exp.model_tier_label} • ${exp.facing}-facing)`;
+            document.getElementById('singlePrimaryTitle').textContent = `Estimated Property Price (${exp.facing}-facing)`;
             document.getElementById('predictedPrice').textContent = `₹ ${exp.predicted_price_lakhs.toLocaleString('en-IN', {minimumFractionDigits: 2})} Lakhs`;
-            document.getElementById('predictionRange').textContent = `90% OOF Uncertainty Interval (CatBoost): ₹ ${exp.lower_bound_lakhs.toLocaleString('en-IN', {minimumFractionDigits: 2})} L – ₹ ${exp.upper_bound_lakhs.toLocaleString('en-IN', {minimumFractionDigits: 2})} L`;
-            document.getElementById('intervalWidthText').textContent = `CatBoost OOF Margin: ±₹${exp.oof_margin_lakhs.toFixed(2)} Lakhs | Bengaluru sample n=${exp.bengaluru_sample_count}`;
+            document.getElementById('predictionRange').textContent = `Estimated Price Range: ₹ ${exp.lower_bound_lakhs.toLocaleString('en-IN', {minimumFractionDigits: 2})} L – ₹ ${exp.upper_bound_lakhs.toLocaleString('en-IN', {minimumFractionDigits: 2})} L`;
 
-            // CatBoost-native TreeSHAP (never XGBoost SHAP)
-            const cbShap = exp.shap_explanation;
-            document.getElementById('baseValueBadge').textContent = `CatBoost Baseline E[f(x)]: ₹${cbShap.base_value_lakhs.toFixed(2)}L`;
-            renderShapList(document.getElementById('shapDriversList'), cbShap.feature_contributions);
-
-            // CatBoost Metadata
-            document.getElementById('metaModel').textContent = exp.model_name;
-            document.getElementById('singleMetaPerf').textContent = `Bengaluru Test R² = ${exp.bengaluru_test_r2} | MAE = ₹${exp.bengaluru_test_mae_lakhs} Lakhs`;
-            document.getElementById('singleMetaCalib').textContent = `5-fold grouped CV OOF quantile (±₹${exp.oof_margin_lakhs.toFixed(2)}L)`;
-            document.getElementById('singleMetaCov').textContent = `${(exp.bengaluru_test_coverage * 100).toFixed(1)}% Bengaluru held-out coverage`;
+            renderValuationBreakdown(
+                document.getElementById('shapDriversList'),
+                exp.shap_explanation,
+                exp.predicted_price_lakhs
+            );
             document.getElementById('rareLocationAlert').classList.add('d-none');
 
-            // SECONDARY REFERENCE = PRODUCTION XGBOOST (Direction-Independent)
+            // SECONDARY REFERENCE = STANDARD VALUATION (Direction-Independent)
             expCard.classList.remove('d-none');
-            expTitle.textContent = 'Secondary Direction-Independent Reference (Production XGBoost Model)';
-            expBadge.textContent = 'XGBoost Reference';
+            expTitle.textContent = 'Standard Valuation Reference (Without Facing Direction)';
+            expBadge.textContent = 'Reference Estimate';
             const sampleBadge = exp.low_sample_warning
-                ? `<span class="badge bg-warning text-dark ms-1">Low Sample (n=${exp.bengaluru_sample_count})</span>`
+                ? `<span class="badge bg-warning text-dark ms-1">Limited Historical Data (n=${exp.bengaluru_sample_count})</span>`
                 : `<span class="badge bg-light text-dark border ms-1">n=${exp.bengaluru_sample_count}</span>`;
             expBody.innerHTML = `
-                <div class="fs-5 fw-bold text-dark mb-1">₹ ${data.prediction.toLocaleString('en-IN', {minimumFractionDigits: 2})} Lakhs <span class="fs-6 fw-normal text-muted">(Direction-Independent XGBoost • 90% Interval: ₹${data.lower_bound.toFixed(2)}L – ₹${data.upper_bound.toFixed(2)}L)</span></div>
-                <div class="small mb-1"><strong>Active CatBoost Scope:</strong> ${escapeHtml(exp.model_scope_note)} ${sampleBadge}</div>
-                <div class="small text-muted"><strong>Reliability Warning:</strong> ${escapeHtml(exp.reliability_warnings.direction_difference_uncertainty)}</div>
+                <div class="fs-5 fw-bold text-dark mb-1">₹ ${data.prediction.toLocaleString('en-IN', {minimumFractionDigits: 2})} Lakhs <span class="fs-6 fw-normal text-muted">(Estimated Price Range: ₹${data.lower_bound.toFixed(2)}L – ₹${data.upper_bound.toFixed(2)}L)</span></div>
+                <div class="small mb-1">${escapeHtml(exp.model_scope_note)} ${sampleBadge}</div>
             `;
         } else {
-            // PRIMARY VALUATION = PRODUCTION XGBOOST MODEL
-            document.getElementById('singlePrimaryTitle').textContent = 'Estimated Property Valuation (Production XGBoost Model)';
+            // PRIMARY VALUATION = STANDARD VALUATION
+            document.getElementById('singlePrimaryTitle').textContent = 'Estimated Property Price';
             document.getElementById('predictedPrice').textContent = `₹ ${data.prediction.toLocaleString('en-IN', {minimumFractionDigits: 2})} Lakhs`;
-            document.getElementById('predictionRange').textContent = `Empirical Prediction Interval: ₹ ${data.lower_bound.toLocaleString('en-IN', {minimumFractionDigits: 2})} L – ₹ ${data.upper_bound.toLocaleString('en-IN', {minimumFractionDigits: 2})} L`;
-            document.getElementById('intervalWidthText').textContent = `Range Width: ₹ ${data.interval_width.toFixed(2)} Lakhs (Frozen Margin: ± ₹${data.uncertainty_delta.toFixed(2)} Lakhs)`;
+            document.getElementById('predictionRange').textContent = `Estimated Price Range: ₹ ${data.lower_bound.toLocaleString('en-IN', {minimumFractionDigits: 2})} L – ₹ ${data.upper_bound.toLocaleString('en-IN', {minimumFractionDigits: 2})} L`;
 
             const rareAlert = document.getElementById('rareLocationAlert');
             if (data.is_rare_location) {
@@ -1121,14 +1126,11 @@ document.getElementById('valuationForm').addEventListener('submit', async functi
                 rareAlert.classList.add('d-none');
             }
 
-            const shap = data.shap_explanation;
-            document.getElementById('baseValueBadge').textContent = `City Baseline E[f(x)]: ₹${shap.base_value_lakhs.toFixed(2)}L`;
-            renderShapList(document.getElementById('shapDriversList'), shap.feature_contributions);
-
-            document.getElementById('metaModel').textContent = 'XGBoost Regressor (100 estimators, max_depth=6)';
-            document.getElementById('singleMetaPerf').textContent = 'Test R² = 0.6465 | MAE = ₹34.93 Lakhs';
-            document.getElementById('singleMetaCalib').textContent = 'Out-of-fold 5-fold CV (9,620 samples)';
-            document.getElementById('singleMetaCov').textContent = '89.23% verified on 2,405 test properties';
+            renderValuationBreakdown(
+                document.getElementById('shapDriversList'),
+                data.shap_explanation,
+                data.prediction
+            );
 
             if (exp && exp.requested) {
                 expCard.classList.remove('d-none');
@@ -1303,54 +1305,54 @@ document.getElementById('compareForm').addEventListener('submit', async function
             document.getElementById('visValA').textContent = `₹${dc.prediction_a_lakhs.toFixed(2)}L`;
             document.getElementById('visFillA').style.width = `${pctA}%`;
             document.getElementById('visFillA').textContent = `₹${dc.prediction_a_lakhs.toFixed(2)}L`;
-            document.getElementById('visIntervalA').textContent = `CatBoost 90% OOF Interval: ₹${detA.lower_bound_lakhs.toFixed(2)}L – ₹${detA.upper_bound_lakhs.toFixed(2)}L (±₹${detA.oof_margin_lakhs.toFixed(2)}L)`;
+            document.getElementById('visIntervalA').textContent = `Estimated Price Range: ₹${detA.lower_bound_lakhs.toFixed(2)}L – ₹${detA.upper_bound_lakhs.toFixed(2)}L`;
 
             document.getElementById('visLabelB').textContent = `Property B (${payload.property_b.location} • ${dc.facing_b})`;
             document.getElementById('visValB').textContent = `₹${dc.prediction_b_lakhs.toFixed(2)}L`;
             document.getElementById('visFillB').style.width = `${pctB}%`;
             document.getElementById('visFillB').textContent = `₹${dc.prediction_b_lakhs.toFixed(2)}L`;
-            document.getElementById('visIntervalB').textContent = `CatBoost 90% OOF Interval: ₹${detB.lower_bound_lakhs.toFixed(2)}L – ₹${detB.upper_bound_lakhs.toFixed(2)}L (±₹${detB.oof_margin_lakhs.toFixed(2)}L)`;
+            document.getElementById('visIntervalB').textContent = `Estimated Price Range: ₹${detB.lower_bound_lakhs.toFixed(2)}L – ₹${detB.upper_bound_lakhs.toFixed(2)}L`;
 
-            // Property A & B CatBoost Detail Cards + CatBoost-native TreeSHAP
+            // Property A & B Detail Cards + Property Valuation Breakdown
             document.getElementById('compPriceA').textContent = `₹ ${dc.prediction_a_lakhs.toFixed(2)} Lakhs`;
-            document.getElementById('compRangeA').textContent = `CatBoost OOF Interval: ₹ ${detA.lower_bound_lakhs.toFixed(2)}L – ₹ ${detA.upper_bound_lakhs.toFixed(2)}L`;
-            document.getElementById('compWidthA').textContent = `OOF Margin: ±₹${detA.oof_margin_lakhs.toFixed(2)}L | Sample n=${detA.bengaluru_sample_count}`;
+            document.getElementById('compRangeA').textContent = `Estimated Price Range: ₹ ${detA.lower_bound_lakhs.toFixed(2)}L – ₹ ${detA.upper_bound_lakhs.toFixed(2)}L`;
             document.getElementById('compRareAlertA').classList.add('d-none');
-            renderShapList(document.getElementById('compShapDriversA'), detA.shap_explanation.feature_contributions);
+            renderValuationBreakdown(
+                document.getElementById('compShapDriversA'),
+                detA.shap_explanation,
+                dc.prediction_a_lakhs
+            );
 
             document.getElementById('compPriceB').textContent = `₹ ${dc.prediction_b_lakhs.toFixed(2)} Lakhs`;
-            document.getElementById('compRangeB').textContent = `CatBoost OOF Interval: ₹ ${detB.lower_bound_lakhs.toFixed(2)}L – ₹ ${detB.upper_bound_lakhs.toFixed(2)}L`;
-            document.getElementById('compWidthB').textContent = `OOF Margin: ±₹${detB.oof_margin_lakhs.toFixed(2)}L | Sample n=${detB.bengaluru_sample_count}`;
+            document.getElementById('compRangeB').textContent = `Estimated Price Range: ₹ ${detB.lower_bound_lakhs.toFixed(2)}L – ₹ ${detB.upper_bound_lakhs.toFixed(2)}L`;
             document.getElementById('compRareAlertB').classList.add('d-none');
-            renderShapList(document.getElementById('compShapDriversB'), detB.shap_explanation.feature_contributions);
+            renderValuationBreakdown(
+                document.getElementById('compShapDriversB'),
+                detB.shap_explanation,
+                dc.prediction_b_lakhs
+            );
 
-            document.getElementById('compareMetaModel').textContent = dc.model_name;
-            document.getElementById('compareMetaPerf').textContent = `Bengaluru Test R² = ${detA.bengaluru_test_r2} | MAE = ₹${detA.bengaluru_test_mae_lakhs} Lakhs`;
-            document.getElementById('compareMetaCalib').textContent = `5-fold grouped CV OOF quantile (±₹${detA.oof_margin_lakhs.toFixed(2)}L)`;
-            document.getElementById('compareMetaCov').textContent = `${(detA.bengaluru_test_coverage * 100).toFixed(1)}% Bengaluru held-out coverage`;
-
-            // Secondary Reference = Production XGBoost
+            // Secondary Reference = Standard Valuation (Without Facing Direction)
             compExpCard.classList.remove('d-none');
             const xgbSign = comp.difference_b_minus_a_lakhs >= 0 ? '+' : '';
             compExpBody.innerHTML = `
-                <div class="mb-2"><span class="badge bg-secondary">Secondary Direction-Independent Reference (Production XGBoost)</span></div>
+                <div class="mb-2"><span class="badge bg-secondary">Standard Valuation Reference (Without Facing Direction)</span></div>
                 <div class="row g-2 mb-2">
-                    <div class="col-md-4"><div class="p-2 bg-white border rounded"><strong>XGBoost Property A:</strong> ₹${comp.prediction_a.toFixed(2)}L</div></div>
-                    <div class="col-md-4"><div class="p-2 bg-white border rounded"><strong>XGBoost Property B:</strong> ₹${comp.prediction_b.toFixed(2)}L</div></div>
-                    <div class="col-md-4"><div class="p-2 bg-white border rounded"><strong>XGBoost Diff (B − A):</strong> ${xgbSign}₹${comp.difference_b_minus_a_lakhs.toFixed(2)}L</div></div>
+                    <div class="col-md-4"><div class="p-2 bg-white border rounded"><strong>Property A:</strong> ₹${comp.prediction_a.toFixed(2)}L</div></div>
+                    <div class="col-md-4"><div class="p-2 bg-white border rounded"><strong>Property B:</strong> ₹${comp.prediction_b.toFixed(2)}L</div></div>
+                    <div class="col-md-4"><div class="p-2 bg-white border rounded"><strong>Difference (B − A):</strong> ${xgbSign}₹${comp.difference_b_minus_a_lakhs.toFixed(2)}L</div></div>
                 </div>
-                <div class="small text-muted mb-1">${escapeHtml(comp.comparison_statement)}</div>
-                <div class="small text-muted"><strong>Reliability Warning:</strong> ${escapeHtml(detA.reliability_warnings.direction_difference_uncertainty)}</div>
+                <div class="small text-muted">${escapeHtml(comp.comparison_statement)}</div>
             `;
         } else {
-            // PRIMARY COMPARISON = PRODUCTION XGBOOST MODEL
-            document.getElementById('comparePrimaryTitle').textContent = 'Model-Estimated Price Difference (Production XGBoost Model)';
+            // PRIMARY COMPARISON = STANDARD VALUATION
+            document.getElementById('comparePrimaryTitle').textContent = 'Estimated Price Difference';
             document.getElementById('compareDiffAmount').textContent = `₹ ${comp.absolute_difference_lakhs.toLocaleString('en-IN', {minimumFractionDigits: 2})} Lakhs`;
             document.getElementById('compareStatementText').textContent = comp.comparison_statement;
             document.getElementById('pillPropertyA').textContent = `Property A: ₹${propA.prediction.toFixed(2)}L`;
             document.getElementById('pillPropertyB').textContent = `Property B: ₹${propB.prediction.toFixed(2)}L`;
             document.getElementById('pillDiff').textContent = `Difference: ₹${comp.absolute_difference_lakhs.toFixed(2)}L`;
-            document.getElementById('compareContextAlert').innerHTML = `<strong>Valuation Context (Production XGBoost):</strong> Both properties were evaluated independently by the same trained XGBoost valuation model. The comparison shows the difference between the model's estimated prices and does not represent a guaranteed market price.`;
+            document.getElementById('compareContextAlert').innerHTML = `Both properties were evaluated independently using the same residential valuation engine. These are model-based estimates and not guaranteed market prices.`;
 
             const maxVal = Math.max(propA.upper_bound, propB.upper_bound, propA.prediction, propB.prediction, 1.0);
             const pctA = Math.min(100, Math.max(15, (propA.prediction / maxVal) * 100));
@@ -1360,17 +1362,16 @@ document.getElementById('compareForm').addEventListener('submit', async function
             document.getElementById('visValA').textContent = `₹${propA.prediction.toFixed(2)}L`;
             document.getElementById('visFillA').style.width = `${pctA}%`;
             document.getElementById('visFillA').textContent = `₹${propA.prediction.toFixed(2)}L`;
-            document.getElementById('visIntervalA').textContent = `Interval: ₹${propA.lower_bound.toFixed(2)}L – ₹${propA.upper_bound.toFixed(2)}L (Width: ±₹${propA.uncertainty_delta.toFixed(2)}L)`;
+            document.getElementById('visIntervalA').textContent = `Estimated Price Range: ₹${propA.lower_bound.toFixed(2)}L – ₹${propA.upper_bound.toFixed(2)}L`;
 
             document.getElementById('visLabelB').textContent = `Property B (${payload.property_b.location})`;
             document.getElementById('visValB').textContent = `₹${propB.prediction.toFixed(2)}L`;
             document.getElementById('visFillB').style.width = `${pctB}%`;
             document.getElementById('visFillB').textContent = `₹${propB.prediction.toFixed(2)}L`;
-            document.getElementById('visIntervalB').textContent = `Interval: ₹${propB.lower_bound.toFixed(2)}L – ₹${propB.upper_bound.toFixed(2)}L (Width: ±₹${propB.uncertainty_delta.toFixed(2)}L)`;
+            document.getElementById('visIntervalB').textContent = `Estimated Price Range: ₹${propB.lower_bound.toFixed(2)}L – ₹${propB.upper_bound.toFixed(2)}L`;
 
             document.getElementById('compPriceA').textContent = `₹ ${propA.prediction.toFixed(2)} Lakhs`;
-            document.getElementById('compRangeA').textContent = `Interval: ₹ ${propA.lower_bound.toFixed(2)}L – ₹ ${propA.upper_bound.toFixed(2)}L`;
-            document.getElementById('compWidthA').textContent = `Width: ₹ ${propA.interval_width.toFixed(2)}L (±₹${propA.uncertainty_delta.toFixed(2)}L)`;
+            document.getElementById('compRangeA').textContent = `Estimated Price Range: ₹ ${propA.lower_bound.toFixed(2)}L – ₹ ${propA.upper_bound.toFixed(2)}L`;
             const rareA = document.getElementById('compRareAlertA');
             if (propA.is_rare_location) {
                 document.getElementById('compRareTextA').textContent = propA.location_note;
@@ -1378,11 +1379,14 @@ document.getElementById('compareForm').addEventListener('submit', async function
             } else {
                 rareA.classList.add('d-none');
             }
-            renderShapList(document.getElementById('compShapDriversA'), propA.shap_explanation.feature_contributions);
+            renderValuationBreakdown(
+                document.getElementById('compShapDriversA'),
+                propA.shap_explanation,
+                propA.prediction
+            );
 
             document.getElementById('compPriceB').textContent = `₹ ${propB.prediction.toFixed(2)} Lakhs`;
-            document.getElementById('compRangeB').textContent = `Interval: ₹ ${propB.lower_bound.toFixed(2)}L – ₹ ${propB.upper_bound.toFixed(2)}L`;
-            document.getElementById('compWidthB').textContent = `Width: ₹ ${propB.interval_width.toFixed(2)}L (±₹${propB.uncertainty_delta.toFixed(2)}L)`;
+            document.getElementById('compRangeB').textContent = `Estimated Price Range: ₹ ${propB.lower_bound.toFixed(2)}L – ₹ ${propB.upper_bound.toFixed(2)}L`;
             const rareB = document.getElementById('compRareAlertB');
             if (propB.is_rare_location) {
                 document.getElementById('compRareTextB').textContent = propB.location_note;
@@ -1390,12 +1394,11 @@ document.getElementById('compareForm').addEventListener('submit', async function
             } else {
                 rareB.classList.add('d-none');
             }
-            renderShapList(document.getElementById('compShapDriversB'), propB.shap_explanation.feature_contributions);
-
-            document.getElementById('compareMetaModel').textContent = 'XGBoost Regressor (100 estimators, max_depth=6)';
-            document.getElementById('compareMetaPerf').textContent = 'Test R² = 0.6465 | MAE = ₹34.93 Lakhs';
-            document.getElementById('compareMetaCalib').textContent = 'Out-of-fold 5-fold CV (9,620 samples)';
-            document.getElementById('compareMetaCov').textContent = '89.23% verified on 2,405 test properties';
+            renderValuationBreakdown(
+                document.getElementById('compShapDriversB'),
+                propB.shap_explanation,
+                propB.prediction
+            );
 
             if (dc && dc.reason) {
                 compExpCard.classList.remove('d-none');
@@ -1406,7 +1409,7 @@ document.getElementById('compareForm').addEventListener('submit', async function
                     singleHtml = `
                         <div class="mt-2 p-2 bg-white border rounded">
                             <div class="small fw-bold mb-1">Available Experimental Estimate — ${escapeHtml(sa.property_label)} (${escapeHtml(sd.model_tier_label)} • ${escapeHtml(sd.facing)}-facing): ₹${sd.predicted_price_lakhs.toFixed(2)} Lakhs</div>
-                            <div class="small text-muted">90% OOF Interval: ₹${sd.lower_bound_lakhs.toFixed(2)}L – ₹${sd.upper_bound_lakhs.toFixed(2)}L (n=${sd.bengaluru_sample_count}). ${escapeHtml(sd.model_scope_note)}</div>
+                            <div class="small text-muted">Estimated Price Range: ₹${sd.lower_bound_lakhs.toFixed(2)}L – ₹${sd.upper_bound_lakhs.toFixed(2)}L (n=${sd.bengaluru_sample_count}). ${escapeHtml(sd.model_scope_note)}</div>
                         </div>
                     `;
                 }
@@ -1517,15 +1520,11 @@ if (directionForm) {
             tbody.innerHTML = '';
             dirs.forEach(item => {
                 const sign = item.diff_from_mean_lakhs >= 0 ? '+' : '';
-                const diffClass = item.diff_from_mean_lakhs > 0 ? 'text-success' : (item.diff_from_mean_lakhs < 0 ? 'text-danger' : 'text-muted');
-                const badge = item.low_sample_warning
-                    ? '<span class="badge bg-warning text-dark">Low Sample Warning</span>'
-                    : '<span class="badge bg-light text-dark border">Adequate Sample</span>';
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
                     <td class="fw-semibold">${item.direction}</td>
                     <td class="text-end fw-semibold">₹${item.predicted_price_lakhs.toFixed(2)}</td>
-                    <td class="text-end ${diffClass}">${sign}₹${item.diff_from_mean_lakhs.toFixed(2)} (${sign}${item.pct_diff_from_mean.toFixed(2)}%)</td>
+                    <td class="text-end text-muted">${sign}₹${item.diff_from_mean_lakhs.toFixed(2)} (${sign}${item.pct_diff_from_mean.toFixed(2)}%)</td>
                     <td class="text-end">${item.bengaluru_sample_count}</td>
                     <td>${badge}</td>
                 `;
@@ -1533,9 +1532,11 @@ if (directionForm) {
             });
 
             const rel = data.reliability_warnings;
-            document.getElementById('dirOverallUncertaintyText').textContent = rel.overall_prediction_uncertainty.description;
-            document.getElementById('dirDiffUncertaintyText').textContent = rel.direction_difference_uncertainty.description;
-            document.getElementById('dirMetaAlgo').textContent = data.model_metadata.algorithm;
+            const overallMargin = rel.overall_prediction_uncertainty.oof_90pct_margin_lakhs;
+            document.getElementById('dirOverallUncertaintyText').textContent =
+                `Estimated property price range margin is ±₹${Number(overallMargin).toFixed(2)} Lakhs around the point estimate based on historical property data.`;
+            document.getElementById('dirDiffUncertaintyText').textContent =
+                'Historical Bengaluru apartment data shows limited statistical difference across facing directions; treat direction-wise differences as exploratory estimates rather than guaranteed premiums.';
             document.getElementById('dirAreaNote').textContent = rel.area_type_compatibility_note;
 
             resultSection.style.display = 'block';

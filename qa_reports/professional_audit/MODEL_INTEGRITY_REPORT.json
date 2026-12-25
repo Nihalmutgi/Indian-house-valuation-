@@ -1,0 +1,42 @@
+{
+  "audit_timestamp": "2026-12-25T11:30:00+05:30",
+  "all_hashes_match": true,
+  "verified_artifacts": {
+    "model.bin": {
+      "role": "Production XGBoost Pipeline (RareCategoryGrouper + ColumnTransformer + XGBRegressor)",
+      "expected_sha256": "10b928b5c624b67f39269705ab808fa101d8146f5c71379cfbe2d39497586df4",
+      "actual_sha256": "10b928b5c624b67f39269705ab808fa101d8146f5c71379cfbe2d39497586df4",
+      "match": true
+    },
+    "model_legacy_backup.bin": {
+      "role": "Archived Legacy Synthetic Model Backup (not loaded by predict.py)",
+      "expected_sha256": "f16de5301bcf7c6c5bda88a21c5ef9a99aca8fe3bea3ffe38e4e919ea3645116",
+      "actual_sha256": "f16de5301bcf7c6c5bda88a21c5ef9a99aca8fe3bea3ffe38e4e919ea3645116",
+      "match": true
+    },
+    "experiments/direction_model_catboost/catboost_direction_model.pkl": {
+      "role": "Experimental Tier 1 Neighbourhood-Aware CatBoost Regressor",
+      "expected_sha256": "47d67a0c4557deb03273691c2af0d2fc0ecb8e0c1bd31113d63742ff4d9aaa7c",
+      "actual_sha256": "47d67a0c4557deb03273691c2af0d2fc0ecb8e0c1bd31113d63742ff4d9aaa7c",
+      "match": true
+    },
+    "experiments/direction_fallback/catboost_city_direction_model.pkl": {
+      "role": "Experimental Tier 2 City-Level Fallback CatBoost Regressor",
+      "expected_sha256": "6cca00e4790f14be9dda2d205d7dd8b7683bbfe54fac94e8ea2a575aa7964d79",
+      "actual_sha256": "6cca00e4790f14be9dda2d205d7dd8b7683bbfe54fac94e8ea2a575aa7964d79",
+      "match": true
+    },
+    "data/bengaluru_house_prices.csv": {
+      "role": "Primary Authentic Bengaluru Dataset (13,320 raw rows)",
+      "expected_sha256": "23ddf71be7d79a259b62e125b9d56cb531f9d051b0da650c0fe7cc82365a1015",
+      "actual_sha256": "23ddf71be7d79a259b62e125b9d56cb531f9d051b0da650c0fe7cc82365a1015",
+      "match": true
+    },
+    "data/india_housing_prices.csv": {
+      "role": "Rejected Synthetic Reference Dataset (250,000 rows)",
+      "expected_sha256": "b0032196fcf336799daf45f7fed16199ff62cf23717e6dee76911467fb1d6367",
+      "actual_sha256": "b0032196fcf336799daf45f7fed16199ff62cf23717e6dee76911467fb1d6367",
+      "match": true
+    }
+  }
+}

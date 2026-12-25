@@ -44,7 +44,15 @@ logger = logging.getLogger('bengaluru_valuation')
 app = Flask(__name__, template_folder='templates')
 app.config['MAX_CONTENT_LENGTH'] = int(os.environ.get('MAX_CONTENT_LENGTH_BYTES', 64 * 1024))
 if has_cors:
-    CORS(app)
+    allowed_origins = [
+        origin.strip()
+        for origin in os.environ.get(
+            "CORS_ORIGINS",
+            "http://localhost:9696,http://127.0.0.1:9696,http://localhost:9697,http://127.0.0.1:9697",
+        ).split(",")
+        if origin.strip()
+    ]
+    CORS(app, origins=allowed_origins)
 
 # Thread-safe sliding-window rate limiter for ML inference endpoints
 RATE_LIMIT_ENABLED = os.environ.get("RATE_LIMIT_ENABLED", "true").strip().lower() == "true"
@@ -270,7 +278,10 @@ def evaluate_single_property(cleaned_data, raw_payload=None):
             "reconstructed_price_lakhs": shap_res["reconstructed_price_lakhs"],
             "top_positive_contributors": shap_res["top_positive_contributors"],
             "top_negative_contributors": shap_res["top_negative_contributors"],
-            "feature_contributions": shap_res["feature_contributions"]
+            "feature_contributions": shap_res["feature_contributions"],
+            "relative_influence_factors": shap_res["relative_influence_factors"],
+            "zero_total_shap": shap_res["zero_total_shap"],
+            "total_abs_shap": shap_res["total_abs_shap"],
         },
         "model_metadata": {
             "algorithm": "XGBoost Regressor (100 estimators, max_depth=6)",

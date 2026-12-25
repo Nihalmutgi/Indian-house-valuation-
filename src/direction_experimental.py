@@ -15,6 +15,8 @@ from typing import Any, Dict, List, Optional, Tuple
 import pandas as pd
 from catboost import Pool
 
+from src.explainability import compute_relative_influence
+
 BASE_DIR = Path(__file__).resolve().parents[1]
 TIER1_MODEL_PATH = BASE_DIR / "experiments" / "direction_model_catboost" / "catboost_direction_model.pkl"
 TIER1_REPORT_PATH = BASE_DIR / "experiments" / "direction_model_catboost" / "evaluation_report.json"
@@ -542,6 +544,35 @@ class ExperimentalDirectionEngine:
         # CatBoost-native TreeSHAP values (never using XGBoost SHAP)
         shap_raw = ctx["model"].get_feature_importance(pool, type="ShapValues")[0]
         base_value = round(float(shap_raw[-1]), 2)
+        raw_shap_map = {
+            feat_name: float(shap_val)
+            for feat_name, shap_val in zip(ctx["features"], shap_raw[:-1])
+        }
+
+        location_label = (
+            f"Location: {cleaned['neighbourhood']}"
+            if tier == "neighbourhood_aware"
+            else "Location: Bengaluru (City-Level)"
+        )
+        location_shap = raw_shap_map.get("city", 0.0) + raw_shap_map.get("neighbourhood", 0.0)
+
+        sqft_disp = int(cleaned["total_sqft"]) if float(cleaned["total_sqft"]).is_integer() else cleaned["total_sqft"]
+        bhk_disp = int(cleaned["bhk"])
+        bath_disp = int(cleaned["bath"]) if float(cleaned["bath"]).is_integer() else cleaned["bath"]
+        balc_disp = int(cleaned["balcony"]) if float(cleaned["balcony"]).is_integer() else cleaned["balcony"]
+
+        grouped_shap = {
+            f"Total Area ({sqft_disp} sqft)": raw_shap_map.get("total_sqft", 0.0),
+            location_label: location_shap,
+            f"Area Type: {cleaned['area_type_input']}": raw_shap_map.get("area_type", 0.0),
+            f"Bathrooms ({bath_disp})": raw_shap_map.get("bath", 0.0),
+            f"Bedrooms ({bhk_disp} BHK)": raw_shap_map.get("bhk", 0.0),
+            f"Balconies ({balc_disp})": raw_shap_map.get("balcony", 0.0),
+            f"Facing Direction: {canonical_facing}": raw_shap_map.get("facing", 0.0),
+        }
+
+        influence_factors, zero_total_shap, total_abs_shap = compute_relative_influence(grouped_shap, decimals=1)
+
         feature_contribs = []
         for feat_name, shap_val in zip(ctx["features"], shap_raw[:-1]):
             val = round(float(shap_val), 2)
@@ -581,6 +612,9 @@ class ExperimentalDirectionEngine:
             "shap_explanation": {
                 "base_value_lakhs": base_value,
                 "feature_contributions": feature_contribs,
+                "relative_influence_factors": influence_factors,
+                "zero_total_shap": zero_total_shap,
+                "total_abs_shap": total_abs_shap,
             },
             "location_input": cleaned["location_input"],
             "neighbourhood": cleaned["neighbourhood"],

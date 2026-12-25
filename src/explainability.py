@@ -1,3 +1,4 @@
+import math
 import os
 import pickle
 import numpy as np
@@ -8,6 +9,58 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
 from src.transformers import RareCategoryGrouper
+
+
+def compute_relative_influence(grouped_contributions, decimals=1):
+    """
+    Compute relative valuation influence percentages from absolute grouped TreeSHAP
+    values using largest-remainder rounding so percentages sum to exactly 100%.
+
+    Returns:
+        tuple: (factors_list, zero_total_shap, total_abs_shap)
+            where each item in factors_list has:
+            {"feature": str, "relative_influence_pct": float | None}
+    """
+    items = list(grouped_contributions.items()) if isinstance(grouped_contributions, dict) else list(grouped_contributions)
+    abs_magnitudes = [abs(float(val)) for _, val in items]
+    total_magnitude = float(sum(abs_magnitudes))
+
+    if total_magnitude <= 1e-12:
+        factors = [
+            {"feature": feat_name, "relative_influence_pct": None}
+            for feat_name, _ in items
+        ]
+        return factors, True, 0.0
+
+    scale = 10 ** decimals
+    target_units = 100 * scale
+    exact_units = [(mag / total_magnitude) * target_units for mag in abs_magnitudes]
+    floored = [int(math.floor(u)) for u in exact_units]
+    deficit = target_units - sum(floored)
+
+    if deficit > 0:
+        ranked_indices = sorted(
+            range(len(items)),
+            key=lambda i: (exact_units[i] - floored[i], abs_magnitudes[i], -i),
+            reverse=True,
+        )
+        for idx in ranked_indices[:deficit]:
+            floored[idx] += 1
+
+    factors = []
+    for (feat_name, _), units, mag in zip(items, floored, abs_magnitudes):
+        factors.append({
+            "feature": feat_name,
+            "relative_influence_pct": round(units / scale, decimals),
+            "_abs_mag": mag,
+        })
+
+    # Sort descending by relative influence (and raw magnitude as tie-breaker)
+    factors.sort(key=lambda x: (x["relative_influence_pct"], x["_abs_mag"]), reverse=True)
+    for item in factors:
+        item.pop("_abs_mag", None)
+
+    return factors, False, round(total_magnitude, 4)
 
 class PropertyValuationExplainer:
     """
@@ -102,13 +155,18 @@ class PropertyValuationExplainer:
             elif "availability" in name:
                 grouped_contributions[f"Availability: {avail_val}"] += float(val)
 
+        # Compute relative influence percentages from absolute grouped SHAP values
+        influence_factors, zero_total_shap, total_abs_shap = compute_relative_influence(grouped_contributions, decimals=1)
+        pct_by_feature = {f["feature"]: f["relative_influence_pct"] for f in influence_factors}
+
         # Convert to structured list
         contributions_list = []
         for feat_name, impact in grouped_contributions.items():
             contributions_list.append({
                 "feature": feat_name,
                 "shap_value": round(impact, 2),
-                "direction": "positive" if impact >= 0 else "negative"
+                "direction": "positive" if impact >= 0 else "negative",
+                "relative_influence_pct": pct_by_feature[feat_name],
             })
 
         positive_drivers = [c for c in contributions_list if c["shap_value"] >= 0]
@@ -124,6 +182,9 @@ class PropertyValuationExplainer:
             "predicted_price_lakhs": round(predicted_price, 2),
             "base_value_lakhs": round(self.base_value, 2),
             "feature_contributions": contributions_list,
+            "relative_influence_factors": influence_factors,
+            "zero_total_shap": zero_total_shap,
+            "total_abs_shap": total_abs_shap,
             "top_positive_contributors": positive_drivers[:top_n],
             "top_negative_contributors": negative_drivers[:top_n],
             "reconstructed_price_lakhs": reconstructed,

@@ -1,4 +1,28 @@
 
+"""
+LEGACY TRAINING SCRIPT — ARCHIVED & DISABLED FOR SAFETY
+======================================================
+This script is preserved solely for historical academic documentation.
+It previously trained on `data/india_housing_prices.csv` (250,000 synthetic rows),
+which was formally audited and rejected due to:
+  1. Severe Target Leakage: `Price_per_SqFt` remained in X, allowing tree models
+     to trivially approximate `Price ≈ Size × Price_per_SqFt` (artificial R² ~99.6%).
+  2. Synthetic Uniform Noise: Without `Price_per_SqFt`, `Price_in_Lakhs` exhibited
+     R² < 0 and uniform random distribution U(10, 500) with no real signal.
+  3. Physical Contradictions: 46.5% of rows had `Floor_No > Total_Floors`.
+
+To protect `model.bin` (the production Bengaluru XGBoost pipeline) and all active
+CatBoost models from accidental overwrite, execution of this legacy script is blocked.
+"""
+
+import sys
+
+raise SystemExit(
+    "[BLOCKED] train.py is an archived legacy script targeting the rejected synthetic "
+    "dataset (data/india_housing_prices.csv) and would overwrite model.bin. "
+    "Execution is disabled to protect trained production and CatBoost models."
+)
+
 import pandas as pd
 import numpy as np
 

@@ -2,6 +2,26 @@
 
 All notable changes to **Intelligent Residential Property Valuation Using Machine Learning** are documented in this file.
 
+## [1.1.0] - 2026-12-25
+
+### Changed
+- **Controlled QA Remediation (`train.py`, `predict.py`, `qa_reports/professional_audit/`):**
+  - Added an execution-blocking `SystemExit` guard and historical deprecation header to `train.py` so the legacy synthetic-dataset script is preserved for academic documentation without risking accidental overwrite of `model.bin` or CatBoost models.
+  - Replaced wildcard `CORS(app)` in `predict.py` with an explicit `CORS_ORIGINS` allowlist (defaulting to `localhost`/`127.0.0.1` ports `9696` and `9697`).
+  - Documented the ML evaluation split discrepancy (`12,025` vs `11,493` rows, `79.6%` index overlap) in `qa_reports/professional_audit/ML_VALIDATION_REPORT.md`, retaining the original held-out metrics (`R² = 0.6465`, `MAE = ₹34.93L`, `RMSE = ₹102.28L`).
+- **Relative Valuation Influence & Monetary Allocation (`src/explainability.py`, `src/direction_experimental.py`, `predict.py`, `templates/index.html`):**
+  - Added `compute_relative_influence()` to normalize absolute grouped TreeSHAP magnitudes by total attribution magnitude and round via the largest-remainder method so displayed percentages sum to exactly `100.0%`.
+  - Added explicit zero-total SHAP handling (`zero_total_shap = True`, `relative_influence_pct = None`) without inventing percentages.
+  - Grouped CatBoost TreeSHAP attributions (`city` + `neighbourhood` into `Location` for Tier 1; `city` into `Location: Bengaluru (City-Level)` for Tier 2) alongside `Total Area`, `Area Type`, `Bathrooms`, `Bedrooms`, `Balconies`, and `Facing Direction`.
+- **Clean Key Valuation Factors Frontend (`templates/index.html`):**
+  - Replaced signed monetary SHAP contributions, baseline price rows, green/red directional indicators, and technical evaluation metrics (`R²`, `MAE`, `OOF quantile`, `ΔR²`, `p-value`) with a clean two-column **Key Valuation Factors** table (`Property Feature` and `Relative Influence`).
+  - Removed all influence bars so only feature names and percentages (summing to `100.0%`) are displayed alongside the ML-predicted price and estimated price range.
+- **Verification & Environment:**
+  - Configured `venv` with `--system-site-packages`, installed `pytest`, `waitress`, and `flask-cors`, and added `qa_reports/run_20_property_verification.py`.
+
+### Preserved
+- Core **XGBoost** (`model.bin`) and **CatBoost** (`experiments/direction_model_catboost/catboost_direction_model.pkl`, `experiments/direction_fallback/catboost_city_direction_model.pkl`) engines, preprocessing pipelines, prediction intervals, TreeSHAP calculations, and `data/bengaluru_house_prices.csv` remain completely unmodified.
+
 ## [1.0.0] - 2026-12-12
 
 ### Added

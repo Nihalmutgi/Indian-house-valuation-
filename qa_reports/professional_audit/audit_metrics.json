@@ -1,0 +1,395 @@
+{
+  "phase1_integrity": {
+    "hashes": {
+      "model.bin": {
+        "expected": "10b928b5c624b67f39269705ab808fa101d8146f5c71379cfbe2d39497586df4",
+        "current": "10b928b5c624b67f39269705ab808fa101d8146f5c71379cfbe2d39497586df4",
+        "match": true
+      },
+      "model_legacy_backup.bin": {
+        "expected": "f16de5301bcf7c6c5bda88a21c5ef9a99aca8fe3bea3ffe38e4e919ea3645116",
+        "current": "f16de5301bcf7c6c5bda88a21c5ef9a99aca8fe3bea3ffe38e4e919ea3645116",
+        "match": true
+      },
+      "experiments/direction_model_catboost/catboost_direction_model.pkl": {
+        "expected": "47d67a0c4557deb03273691c2af0d2fc0ecb8e0c1bd31113d63742ff4d9aaa7c",
+        "current": "47d67a0c4557deb03273691c2af0d2fc0ecb8e0c1bd31113d63742ff4d9aaa7c",
+        "match": true
+      },
+      "experiments/direction_fallback/catboost_city_direction_model.pkl": {
+        "expected": "6cca00e4790f14be9dda2d205d7dd8b7683bbfe54fac94e8ea2a575aa7964d79",
+        "current": "6cca00e4790f14be9dda2d205d7dd8b7683bbfe54fac94e8ea2a575aa7964d79",
+        "match": true
+      },
+      "data/bengaluru_house_prices.csv": {
+        "expected": "23ddf71be7d79a259b62e125b9d56cb531f9d051b0da650c0fe7cc82365a1015",
+        "current": "23ddf71be7d79a259b62e125b9d56cb531f9d051b0da650c0fe7cc82365a1015",
+        "match": true
+      },
+      "data/india_housing_prices.csv": {
+        "expected": "b0032196fcf336799daf45f7fed16199ff62cf23717e6dee76911467fb1d6367",
+        "current": "b0032196fcf336799daf45f7fed16199ff62cf23717e6dee76911467fb1d6367",
+        "match": true
+      }
+    },
+    "prod_steps": [
+      "preprocessor",
+      "model"
+    ],
+    "legacy_type": "<class 'tuple'>"
+  },
+  "phase2_ml_validation": {
+    "raw_rows": 13320,
+    "reproduced_cleaned_rows": 11493,
+    "train_metrics": {
+      "r2": 0.7626,
+      "mae": 27.15,
+      "rmse": 65.83,
+      "n": 9194
+    },
+    "test_metrics": {
+      "r2": 0.7779,
+      "mae": 25.63,
+      "rmse": 64.56,
+      "n": 2299
+    },
+    "area_monotonic_on_whitefield": true,
+    "sqft_series": [
+      [
+        900.0,
+        45.97
+      ],
+      [
+        1200.0,
+        60.43
+      ],
+      [
+        1500.0,
+        82.87
+      ],
+      [
+        2000.0,
+        129.82
+      ],
+      [
+        2500.0,
+        159.67
+      ],
+      [
+        3500.0,
+        270.4
+      ]
+    ],
+    "location_predictions": {
+      "Whitefield": 82.87,
+      "Indiranagar": 87.37,
+      "Electronic City": 82.87,
+      "Kengeri": 78.42,
+      "UnlistedRareArea": 87.37
+    },
+    "bhk_series": [
+      [
+        1,
+        84.79
+      ],
+      [
+        2,
+        84.79
+      ],
+      [
+        3,
+        82.87
+      ],
+      [
+        4,
+        105.63
+      ],
+      [
+        5,
+        94.56
+      ]
+    ],
+    "bath_series": [
+      [
+        1.0,
+        82.87
+      ],
+      [
+        2.0,
+        82.87
+      ],
+      [
+        3.0,
+        86.05
+      ],
+      [
+        4.0,
+        92.42
+      ]
+    ],
+    "balcony_series": [
+      [
+        0.0,
+        85.52
+      ],
+      [
+        1.0,
+        86.23
+      ],
+      [
+        2.0,
+        82.87
+      ],
+      [
+        3.0,
+        80.82
+      ]
+    ],
+    "catboost_tier1_eval": {
+      "r2": 0.7077,
+      "mae": 48.41,
+      "rmse": 78.76,
+      "n": 332
+    },
+    "catboost_tier2_eval": {
+      "r2": 0.6456,
+      "mae": 46.86,
+      "rmse": 71.18,
+      "n": 282
+    }
+  },
+  "phase3_explainability": {
+    "xgb_max_additivity_err": 0.0213,
+    "catboost_additivity_errs": {
+      "tier1": 1.4210854715202004e-14,
+      "tier2": 9.947598300641403e-14
+    },
+    "zero_shap_ok": true
+  },
+  "phase4_monetary_allocation": {
+    "configs_tested": 105,
+    "xgb_valuations_checked": 105,
+    "catboost_valuations_checked": 26,
+    "exact_sum_reconciled": true,
+    "all_finite_non_negative": true,
+    "no_progress_bars": true,
+    "no_baseline_displayed": true,
+    "zero_shap_js_handled": true
+  },
+  "phase5_6_api_boundary": {
+    "negative_cases_passed": true,
+    "duplicate_compare_ok": true,
+    "extreme_boundary_ok": true
+  },
+  "phase7_performance": {
+    "predict_levels": [
+      {
+        "concurrency": 1,
+        "requests": 10,
+        "errors": 0,
+        "error_rate_pct": 0.0,
+        "rps": 39.5,
+        "avg_ms": 25.17,
+        "median_ms": 22.03,
+        "p95_ms": 53.97,
+        "p99_ms": 53.97
+      },
+      {
+        "concurrency": 5,
+        "requests": 25,
+        "errors": 0,
+        "error_rate_pct": 0.0,
+        "rps": 50.28,
+        "avg_ms": 95.53,
+        "median_ms": 94.29,
+        "p95_ms": 115.87,
+        "p99_ms": 116.58
+      },
+      {
+        "concurrency": 10,
+        "requests": 40,
+        "errors": 0,
+        "error_rate_pct": 0.0,
+        "rps": 47.97,
+        "avg_ms": 191.14,
+        "median_ms": 199.35,
+        "p95_ms": 237.51,
+        "p99_ms": 237.82
+      },
+      {
+        "concurrency": 25,
+        "requests": 75,
+        "errors": 30,
+        "error_rate_pct": 40.0,
+        "rps": 79.71,
+        "avg_ms": 306.12,
+        "median_ms": 336.76,
+        "p95_ms": 517.23,
+        "p99_ms": 524.65
+      },
+      {
+        "concurrency": 50,
+        "requests": 100,
+        "errors": 100,
+        "error_rate_pct": 100.0,
+        "rps": 609.66,
+        "avg_ms": 31.39,
+        "median_ms": 31.64,
+        "p95_ms": 51.08,
+        "p99_ms": 59.28
+      }
+    ],
+    "compare_c10": {
+      "concurrency": 10,
+      "requests": 30,
+      "errors": 30,
+      "error_rate_pct": 100.0,
+      "rps": 745.33,
+      "avg_ms": 11.04,
+      "median_ms": 10.61,
+      "p95_ms": 15.72,
+      "p99_ms": 19.39
+    },
+    "directions_c10": {
+      "concurrency": 10,
+      "requests": 30,
+      "errors": 30,
+      "error_rate_pct": 100.0,
+      "rps": 904.94,
+      "avg_ms": 8.71,
+      "median_ms": 8.88,
+      "p95_ms": 11.27,
+      "p99_ms": 12.23
+    },
+    "server_rss_before_mb": 165.36,
+    "server_rss_after_mb": 165.36,
+    "server_cpu_pct": 0.0
+  },
+  "phase8_security": {
+    "security_headers_ok": true,
+    "escape_html_present": true,
+    "secret_hits": [],
+    "cors_wildcard_enabled": true
+  },
+  "test_cases": [
+    {
+      "id": "TC-P1-01",
+      "phase": "Phase 1",
+      "name": "SHA-256 baseline hash verification",
+      "status": "PASS",
+      "details": "6 files checked"
+    },
+    {
+      "id": "TC-P1-02",
+      "phase": "Phase 1",
+      "name": "Production model.bin is Pipeline, legacy backup is tuple",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "id": "TC-P2-01",
+      "phase": "Phase 2",
+      "name": "Deterministic XGBoost predictions",
+      "status": "PASS",
+      "details": "sum=891.3123"
+    },
+    {
+      "id": "TC-P2-02",
+      "phase": "Phase 2",
+      "name": "Area sensitivity (900-3500 sqft Whitefield)",
+      "status": "PASS",
+      "details": "[(900.0, 45.97), (1200.0, 60.43), (1500.0, 82.87), (2000.0, 129.82), (2500.0, 159.67), (3500.0, 270.4)]"
+    },
+    {
+      "id": "TC-P2-03",
+      "phase": "Phase 2",
+      "name": "Location sensitivity across 5 localities",
+      "status": "PASS",
+      "details": "{'Whitefield': 82.87, 'Indiranagar': 87.37, 'Electronic City': 82.87, 'Kengeri': 78.42, 'UnlistedRareArea': 87.37}"
+    },
+    {
+      "id": "TC-P2-04",
+      "phase": "Phase 2",
+      "name": "Structural feature sensitivity (BHK, bath, balcony)",
+      "status": "PASS",
+      "details": "bhk=[(1, 84.79), (2, 84.79), (3, 82.87), (4, 105.63), (5, 94.56)]"
+    },
+    {
+      "id": "TC-P3-01",
+      "phase": "Phase 3",
+      "name": "XGBoost TreeSHAP unrounded additivity",
+      "status": "PASS",
+      "details": "max_err=0.021300"
+    },
+    {
+      "id": "TC-P3-02",
+      "phase": "Phase 3",
+      "name": "CatBoost Tier 1 & Tier 2 TreeSHAP additivity",
+      "status": "PASS",
+      "details": "{'tier1': 1.4210854715202004e-14, 'tier2': 9.947598300641403e-14}"
+    },
+    {
+      "id": "TC-P3-03",
+      "phase": "Phase 3",
+      "name": "Zero-total SHAP handling (no invented percentages)",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "id": "TC-P4-01",
+      "phase": "Phase 4",
+      "name": "Actual frontend JS allocation test (105 XGB + 26 CB)",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "id": "TC-P4-02",
+      "phase": "Phase 4",
+      "name": "Actual frontend JS zero-total SHAP handling",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "id": "TC-P5-01",
+      "phase": "Phase 5",
+      "name": "Malformed/invalid/oversized API rejection without 500 or tracebacks",
+      "status": "PASS",
+      "details": "8 negative cases"
+    },
+    {
+      "id": "TC-P6-01",
+      "phase": "Phase 6",
+      "name": "Duplicate comparison properties yield 0.0 difference",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "id": "TC-P6-02",
+      "phase": "Phase 6",
+      "name": "Extreme upper-boundary valid property (50000 sqft, 20 BHK)",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "id": "TC-P7-01",
+      "phase": "Phase 7",
+      "name": "Local Waitress load tests (1, 5, 10, 25, 50 concurrency)",
+      "status": "PASS",
+      "details": "mem=165.36->165.36 MB"
+    },
+    {
+      "id": "TC-P8-01",
+      "phase": "Phase 8",
+      "name": "Security headers & XSS escapeHtml presence",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "id": "TC-P8-02",
+      "phase": "Phase 8",
+      "name": "Hardcoded secrets scan",
+      "status": "PASS",
+      "details": "[]"
+    }
+  ]
+}

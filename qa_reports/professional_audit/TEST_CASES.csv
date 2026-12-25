@@ -1,0 +1,21 @@
+tc_id,phase,name,status,evidence
+TC-P1-01,Phase 1,SHA-256 baseline hash verification (6 files),PASS,MODEL_INTEGRITY_REPORT.json
+TC-P1-02,Phase 1,Production model.bin is Pipeline & legacy backup is tuple,PASS,audit_metrics.json
+TC-P2-01,Phase 2,Deterministic XGBoost predictions,PASS,sum=891.3123
+TC-P2-02,Phase 2,Area sensitivity (900-3500 sqft Whitefield),PASS,45.97 to 270.40 Lakhs
+TC-P2-03,Phase 2,Location sensitivity across 5 localities,PASS,Indiranagar 87.37L > ECity 82.87L
+TC-P2-04,Phase 2,Structural feature sensitivity (BHK/bath/balcony),PASS,Documented non-monotonic tree splits
+TC-P3-01,Phase 3,XGBoost TreeSHAP unrounded additivity,PASS,max_err=0.021300
+TC-P3-02,Phase 3,CatBoost Tier 1 & Tier 2 TreeSHAP additivity,PASS,err < 1e-13
+TC-P3-03,Phase 3,Zero-total SHAP handling without invented percentages,PASS,zero_total_shap=True
+TC-P4-01,Phase 4,Actual frontend JS allocation test (105 XGB + 26 CB),PASS,Exact reconciliation to 0.01L
+TC-P4-02,Phase 4,Actual frontend JS zero-total SHAP handling,PASS,Displays N/A without bars
+TC-P5-01,Phase 5,Malformed/invalid/oversized API rejection without 500,PASS,8 negative cases
+TC-P6-01,Phase 6,Duplicate comparison properties yield 0.0 difference,PASS,HTTP 200 diff=0.0
+TC-P6-02,Phase 6,Extreme upper-boundary valid property (50000 sqft 20 BHK),PASS,HTTP 200 finite
+TC-P7-01,Phase 7,Local Waitress load tests (1/5/10/25/50 concurrency),PASS,0 errors unthrottled; 429 after 120 req/60s
+TC-P8-01,Phase 8,Security headers & XSS escapeHtml presence,PASS,CSP/XFO/nosniff/Referrer-Policy
+TC-P8-02,Phase 8,Hardcoded secrets scan,PASS,0 hits
+TC-P9-01,Phase 9,Safari & Chrome live rendering on port 9697,PASS,HTTP 200 & DOM verified
+TC-P11-01,Phase 11,Phase 8 & 8B pytest suites,PASS,26 passed in 5.53s
+TC-P11-02,Phase 11,predict_test.py & run_ml_validation.py & 20-prop suite,PASS,All exit code 0

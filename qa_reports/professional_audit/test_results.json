@@ -1,0 +1,46 @@
+{
+  "audit_date": "2026-12-25",
+  "python_version": "3.13.3",
+  "suites": {
+    "phase8_and_8b_pytest": {
+      "command": "./venv/bin/python -m pytest -v qa_reports/phase8/test_phase8_pytest.py qa_reports/phase8b/test_phase8b_pytest.py",
+      "exit_code": 0,
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0,
+      "duration_sec": 5.53
+    },
+    "predict_test": {
+      "command": "./venv/bin/python predict_test.py",
+      "exit_code": 0,
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    "run_ml_validation": {
+      "command": "./venv/bin/python qa_reports/run_ml_validation.py",
+      "exit_code": 0,
+      "profiles_tested": 104,
+      "total_direction_predictions": 832,
+      "nan_or_inf_count": 0,
+      "non_positive_count": 0,
+      "reproducibility_mismatches": 0
+    },
+    "run_20_property_verification": {
+      "command": "./venv/bin/python qa_reports/run_20_property_verification.py",
+      "exit_code": 0,
+      "properties_verified": 20,
+      "catboost_facing_verified": 9,
+      "zero_total_shap_handled": true
+    },
+    "professional_audit_phases_1_to_8": {
+      "command": "./venv/bin/python qa_reports/professional_audit/run_full_audit.py",
+      "exit_code": 0,
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "allocation_configs_tested": 105,
+      "actual_js_executed_in_node": true
+    }
+  }
+}
